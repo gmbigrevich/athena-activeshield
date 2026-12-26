@@ -11,7 +11,7 @@ Solo recibe correcciones la última versión publicada en `main`.
 La página es un archivo HTML sin servidor, sin cuentas, sin cookies y sin dependencias externas. No envía datos: el avance queda en el navegador de cada persona.
 
 - **Política de contenido.** Solo se ejecuta el código identificado por su huella. Las conexiones hacia afuera están bloqueadas.
-- **Datos guardados.** Se validan campo por campo al abrir la página; lo desconocido se descarta.
+- **Datos guardados.** Se validan campo por campo al abrir la página; lo desconocido se descarta. Las copias de avance que se restauran pasan por la misma validación.
 - **HTML.** Se escribe desde una única función, con Trusted Types donde el navegador lo admite.
 - **Publicación.** Las acciones están fijadas por huella y cada tarea tiene el permiso mínimo. `dist/` se compara con lo que genera `src/`.
 

@@ -45,8 +45,24 @@ test('un avance legítimo se conserva', () => {
   const c = CASOS[0], r = { veredicto: 'vp', accion: 'contener', dp: true, rep: 'organismo', mitre: 'T1486', campos: { [c.campos[0].id]: 'PC-1 <raro>' }, ev: [1, 2], parte: 'Texto con "comillas" y <signos>', pistas: 1 };
   const estado = { v: 4, prog: { [c.id]: { mejor: 85, intentos: 2 } }, borradores: { [c.id]: r },
     historial: [{ cuando: '2026-12-26T19:00:00.000Z', modo: 'progresivo', id: c.id, nota: 85, veredicto: 'vp', esperado: 'vp', accion: 'contener', accionEsperada: 'contener', pistas: 1, plazo: '', respuesta: '' }],
-    guardia: { semilla: 'k3x9', ritmo: 'normal', ambitos: [c.ambito], seg: 12.5, alertas: [{ id: c.id, llega: 0, sla: 300, estado: 'cola', abierta: 3, cierre: null, resp: r, nota: null }], fin: false } };
+    guardia: { semilla: 'k3x9', ritmo: 'normal', ambitos: [c.ambito], seg: 12.5, alertas: [{ id: c.id, llega: 0, sla: 300, estado: 'cola', abierta: 3, cierre: null, resp: r, nota: null }], fin: false }, copia: { cuando: '2026-12-26T19:00:00.000Z', casos: 1, aviso: 0 } };
   assert.deepEqual(Deposito.leer(JSON.stringify(estado)), estado);
+});
+test('la copia se restaura igual y un archivo ajeno se rechaza', () => {
+  const [a, b] = CASOS, e = { ...Deposito.vacio(), prog: { [a.id]: { mejor: 90, intentos: 1 } } };
+  assert.deepEqual(Deposito.leerCopia(Deposito.crearCopia(e, 'x')), e);
+  for (const malo of [null, '', '{', '[]', JSON.stringify(e), JSON.stringify({ programa: 'otro', datos: e }), Deposito.crearCopia(Deposito.vacio(), 'x'), Deposito.crearCopia({ ...e, relleno: 'x'.repeat(4e6) }, 'x')]) assert.equal(Deposito.leerCopia(malo), null);
+  const sucia = Deposito.leerCopia(Deposito.crearCopia({ v: 4, prog: { [a.id]: { mejor: MALO }, [b.id]: { mejor: 1e9, intentos: 1 } } }, MALO));
+  assert.deepEqual(sucia.prog, { [a.id]: { mejor: 0, intentos: 0 }, [b.id]: { mejor: 100, intentos: 1 } });
+});
+test('combinar avances conserva lo mejor de cada uno, sin repetir', () => {
+  const [a, b] = CASOS, h = (cuando, id, nota) => ({ cuando, modo: 'progresivo', id, nota });
+  const x = { ...Deposito.vacio(), prog: { [a.id]: { mejor: 90, intentos: 1 } }, borradores: { [a.id]: 'viejo', [b.id]: 'vale' }, historial: [h('2', a.id, 90)] };
+  const y = { ...Deposito.vacio(), prog: { [a.id]: { mejor: 60, intentos: 3 } }, historial: [h('1', a.id, 60), h('2', a.id, 90)], guardia: 'otra' };
+  const u = Deposito.combinar(x, y);
+  assert.deepEqual(u.prog[a.id], { mejor: 90, intentos: 3 }); assert.deepEqual(u.borradores, { [b.id]: 'vale' });
+  assert.deepEqual(u.historial.map((z) => z.cuando), ['1', '2']); assert.equal(u.guardia, 'otra');
+  assert.deepEqual(Deposito.combinar(u, y), u, 'restaurar dos veces no cambia nada');
 });
 test('las acciones de GitHub están fijadas por huella y sin permisos amplios', () => {
   for (const nombre of fs.readdirSync(new URL('../.github/workflows/', import.meta.url))) {

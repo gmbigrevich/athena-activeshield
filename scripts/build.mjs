@@ -47,7 +47,7 @@ export function politica(html) {
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   // --visor: copia para el visor de Claude, que aplica su propia política y necesita cargar sus comentarios.
   const visor = process.argv.includes('--visor');
-  const html = visor ? compilar().replace(/<meta http-equiv="Content-Security-Policy"[^>]*>\n/, '') : compilar();
+  const html = visor ? compilar().replace(/<meta http-equiv="Content-Security-Policy"[^>]*>\n/, () => `<script>\n${texto('src/visor.js')}</script>\n`) : compilar();
   if (visor) { fs.writeFileSync(process.argv.at(-1), html); process.exit(); }
   fs.mkdirSync(ruta('dist/'), { recursive: true });
   fs.writeFileSync(ruta('dist/index.html'), html);

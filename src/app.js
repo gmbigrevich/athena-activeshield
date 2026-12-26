@@ -15,7 +15,13 @@ const mmss = (s) => (s == null ? 'sin datos' : `${Math.floor(s / 60)}:${String(M
 /* ---------- Estado: vive en este navegador ---------- */
 let E = Deposito.vacio();
 try { E = Deposito.leer(localStorage.getItem(CLAVE)); } catch { /* sin almacenamiento */ }
-const guardar = () => { try { localStorage.setItem(CLAVE, JSON.stringify(E)); } catch { /* se sigue en memoria */ } };
+let sinGuardar = false;
+const guardar = () => {
+  try { localStorage.setItem(CLAVE, JSON.stringify(E)); sinGuardar = false; } catch {
+    if (!sinGuardar) avisar('Este navegador no está guardando tu avance. Descargá una copia desde el historial antes de cerrar.');
+    sinGuardar = true;
+  }
+};
 let tAviso;
 const avisar = (t) => { $('#aviso').textContent = t; clearTimeout(tAviso); tAviso = setTimeout(() => { $('#aviso').textContent = ''; }, 4500); };
 const nuevaResp = () => ({ veredicto: null, accion: null, dp: null, rep: null, mitre: '', campos: {}, ev: [], parte: '', pistas: 0 });
@@ -79,6 +85,48 @@ function vInicio(foco) {
   if (foco) document.getElementById(foco)?.focus();
 }
 
+/* ---------- Copia del avance ---------- */
+const CADA = 5; // casos aprobados sin copia que disparan el recordatorio
+const pendientesDeCopia = () => Deposito.aprobados(E) - E.copia.casos;
+const tocaRecordar = () => Deposito.aprobados(E) - Math.max(E.copia.casos, E.copia.aviso) >= CADA;
+/** Le pide al navegador que no borre los datos por su cuenta. Puede negarse. */
+const protegerDatos = () => { try { navigator.storage?.persist?.().catch(() => {}); } catch { /* no disponible */ } };
+async function descargarAvance() {
+  const ahora = new Date(), dia = [ahora.getFullYear(), ahora.getMonth() + 1, ahora.getDate()].map((n) => String(n).padStart(2, '0')).join('-');
+  const nombre = `avance-athena-activeshield-${dia}.json`, copia = { cuando: ahora.toISOString(), casos: Deposito.aprobados(E), aviso: 0 };
+  const contenido = Deposito.crearCopia({ ...E, copia }, copia.cuando);
+  try {
+    if (typeof descargarEnVisor === 'function') await descargarEnVisor(nombre, contenido);
+    else {
+      const enlace = document.createElement('a'), url = URL.createObjectURL(new Blob([contenido], { type: 'application/json' }));
+      enlace.href = url; enlace.download = nombre; document.body.append(enlace); enlace.click(); enlace.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 30000);
+    }
+  } catch (e) { avisar(e?.code === 'declined' ? 'No se descargó la copia.' : 'No se pudo descargar acá. Abrí el simulador en otro navegador.'); return; }
+  E.copia = copia; protegerDatos(); guardar(); ruta();
+  avisar(`Copia lista: ${nombre}. Guardala donde puedas encontrarla.`);
+}
+async function restaurarAvance(archivo) {
+  let copia = null;
+  try { if (archivo.size <= Deposito.MAX_COPIA) copia = Deposito.leerCopia(await archivo.text()); } catch { /* ilegible */ }
+  if (!copia) { avisar('Ese archivo no es una copia de avance válida. Tu avance no cambió.'); return; }
+  E = Deposito.combinar(E, copia);
+  E.copia = { ...E.copia, casos: Math.max(E.copia.casos, Deposito.aprobados(copia)) };
+  protegerDatos(); guardar(); ruta();
+  if (!sinGuardar) avisar(`Avance restaurado: ${Deposito.aprobados(E)} casos aprobados y ${E.historial.length} tickets.`);
+}
+function seccionCopia() {
+  const dia = E.copia.cuando && new Date(E.copia.cuando).toLocaleDateString('es-AR');
+  return `<section class="pila" id="copia-avance"><h2>Copia de tu avance</h2><p>Tu avance queda guardado solo en este navegador. Con una copia lo recuperás si se borra o lo llevás a otro dispositivo.</p>
+    <div class="fila"><button class="lleno" data-a="descargar" ${Deposito.sinAvance(E) ? 'disabled' : ''}>Descargar mi avance</button><button data-a="elegir-copia">Restaurar avance</button><input type="file" id="archivo-copia" accept=".json,application/json" aria-label="Archivo de copia del avance" hidden></div>
+    <p class="suave">Al restaurar no se pierde lo que ya tenés: queda la mejor nota de cada caso. ${dia ? `Última copia: ${dia}.` : 'Todavía no descargaste ninguna.'} <span id="resguardo"></span></p></section>`;
+}
+async function pintarResguardo() {
+  let protegido = false; try { protegido = await navigator.storage?.persisted?.(); } catch { /* no disponible */ }
+  const n = $('#resguardo'); if (!n) return;
+  n.textContent = sinGuardar ? 'Este navegador no está guardando tu avance.' : protegido ? 'El navegador confirmó que no va a borrar tu avance por su cuenta.' : '';
+}
+
 /* ---------- Panel: punto de partida para practicar ---------- */
 /** Primero el organismo que se venía practicando; si no, el caso pendiente de menor nivel. */
 function siguienteCaso() {
@@ -89,13 +137,14 @@ function siguienteCaso() {
 function vPanel() {
   const hechos = CASOS.filter(estaAprobado).length, c = siguienteCaso(), g = E.guardia && !E.guardia.fin ? E.guardia : null, h = E.historial;
   dibujar(main, `<div class="ancho pila panel"><h1>Panel</h1>
+  ${tocaRecordar() ? `<section class="recordatorio"><p><strong>Tenés ${pendientesDeCopia()} casos aprobados sin copia.</strong> Descargala para no perderlos si se borran los datos del navegador.</p><div class="fila"><button class="lleno" data-a="descargar">Descargar mi avance</button><button data-a="mas-tarde">Más tarde</button></div></section>` : ''}
   <div class="modos">
     <section class="modo destacado">${c ? `<p class="suave">${h.length ? 'Seguí con este caso' : 'Empezá por este caso'}</p><h2>${esc(c.titulo)}</h2><p>${AMBITOS.find((a) => a.id === c.ambito).organismo}, nivel ${c.nivel}</p><div class="fila"><a class="boton lleno" href="#caso-${c.id}">Investigar</a><a class="boton" href="#progresivo">Elegir otro</a></div>` : '<h2>Recorrido completo</h2><p>Aprobaste todos los casos. Al repetirlos cambian las cuentas, los equipos y las direcciones.</p><a class="boton lleno" href="#progresivo">Repetir un caso</a>'}</section>
     <section class="modo"><p class="suave">Tiempo real</p><h2>${g ? 'Tenés una guardia en pausa' : 'Guardia con reloj'}</h2><p>${g ? `Tiene ${g.alertas.length} alertas y sigue donde la dejaste.` : 'De 4 a 12 alertas que entran solas, cada una con su plazo.'}</p><a class="boton" href="#${g ? 'turno' : 'guardia'}">${g ? 'Volver a la guardia' : 'Tomar una guardia'}</a></section>
   </div>
   <div class="modos">
     <section class="pila"><h2>Tu avance</h2><p>${hechos} de ${CASOS.length} casos aprobados</p>${[1, 2, 3].map((n) => { const l = CASOS.filter((x) => x.nivel === n), k = l.filter(estaAprobado).length; return `<div class="medida"><span>Nivel ${n}</span><span class="riel"><i data-n="${k / l.length * 100}"></i></span><span class="n">${k} de ${l.length}</span></div>`; }).join('')}</section>
-    <section class="pila"><h2>Últimos tickets</h2>${h.length ? `<table><tbody>${h.slice(-4).reverse().map((x) => `<tr><td>${esc(casoDe(x.id)?.titulo ?? x.id)}</td><td class="n ${x.nota >= Motor.APTO ? 'si' : 'no'}">${esc(x.nota)}</td></tr>`).join('')}</tbody></table><a href="#historial">Ver el historial completo</a>` : '<p>Todavía no cerraste ninguno. Si es tu primera vez, el <a href="#manual">manual</a> explica los criterios de corrección.</p>'}</section>
+    <section class="pila"><h2>Últimos tickets</h2>${h.length ? `<table><tbody>${h.slice(-4).reverse().map((x) => `<tr><td>${esc(casoDe(x.id)?.titulo ?? x.id)}</td><td class="n ${x.nota >= Motor.APTO ? 'si' : 'no'}">${esc(x.nota)}</td></tr>`).join('')}</tbody></table><a href="#historial">Ver el historial completo</a>` : '<p>Todavía no cerraste ninguno. Si es tu primera vez, el <a href="#manual">manual</a> explica los criterios de corrección.</p><p>¿Ya tenías avance en otro dispositivo? <a href="#historial">Restaurá tu copia</a>.</p>'}</section>
   </div></div>`);
 }
 
@@ -167,7 +216,7 @@ function cerrarProg() {
   const { alerta: al, resp: r } = actual, res = Motor.corregir(al, r), antes = E.prog[al.id];
   E.prog[al.id] = { mejor: Math.max(antes?.mejor ?? 0, res.nota), intentos: (antes?.intentos ?? 0) + 1 };
   E.historial.push({ cuando: new Date().toISOString(), modo: 'progresivo', id: al.id, nota: res.nota, veredicto: r.veredicto, esperado: al.veredicto, accion: r.accion, accionEsperada: al.accion, pistas: r.pistas, plazo: '', respuesta: '' });
-  delete E.borradores[al.id]; guardar(); actual = null;
+  delete E.borradores[al.id]; protegerDatos(); guardar(); actual = null;
   const sig = CASOS.find((c) => c.ambito === al.ambito.id && c.nivel === al.nivel + 1);
   dibujar(main, `<div class="ancho angosto"><div class="resultado"><div class="pila"><h1>${res.amenazaPerdida ? 'Cerraste una amenaza real' : res.apto ? 'Caso aprobado' : 'Todavía no alcanza'}</h1><p>${esc(al.titulo)}. ${esc(al.ambito.organismo)}.</p>
     <div class="fila">${res.apto && sig ? `<a class="boton lleno" href="#caso-${sig.id}">Ir al nivel ${sig.nivel}</a>` : ''}<a class="boton ${res.apto ? '' : 'lleno'}" href="#caso-${al.id}" data-repetir>Repetir con otros datos</a><a class="boton" href="#progresivo">Ver el recorrido</a></div></div>
@@ -223,7 +272,7 @@ function abrirEnGuardia(id) {
 function finGuardia() {
   const g = E.guardia; g.fin = true; actual = null; guardiaCaso = null; $('#aviso').textContent = '';
   for (const a of g.alertas) if (a.estado === 'cerrada') { const c = casoDe(a.id); E.historial.push({ cuando: new Date().toISOString(), modo: 'tiempo real', id: a.id, nota: a.nota, veredicto: a.resp.veredicto, esperado: c.veredicto, accion: a.resp.accion, accionEsperada: c.accion, pistas: 0, plazo: a.cierre - a.llega <= a.sla ? 'en plazo' : 'vencida', respuesta: Math.round(a.cierre - a.llega) }); }
-  guardar(); location.hash = '#informe';
+  protegerDatos(); guardar(); location.hash = '#informe';
 }
 function tic() {
   const g = E.guardia, ahora = Date.now(), dt = Math.min(90, (ahora - ultimo) / 1000); ultimo = ahora;
@@ -276,10 +325,12 @@ function vManual() {
 }
 function vHistorial() {
   const h = E.historial, media = (l) => (l.length ? Math.round(l.reduce((s, x) => s + x.nota, 0) / l.length) : null);
-  dibujar(main, `<div class="ancho pila amplia"><h1>Historial</h1>${!h.length ? '<p>Todavía no cerraste ningún ticket. Cuando cierres el primero, vas a ver acá tu avance.</p><div><a class="boton lleno" href="#progresivo">Elegir un caso</a></div>' : `
+  dibujar(main, `<div class="ancho pila amplia"><h1>Historial</h1>${!h.length ? '<p>Todavía no cerraste ningún ticket. Cuando cierres el primero, vas a ver acá tu avance.</p><div><a class="boton lleno" href="#progresivo">Elegir un caso</a></div>' : ''}
+  ${seccionCopia()}${!h.length ? '' : `<h2>Tus resultados</h2>
   <div class="cifras"><div><b>${h.length}</b>tickets cerrados</div><div><b>${media(h)}</b>nota media</div><div><b>${Math.round(h.filter((x) => x.veredicto === x.esperado).length / h.length * 100)} %</b>de veredictos correctos</div><div><b>${h.filter((x) => x.accionEsperada !== 'cerrar' && x.accion === 'cerrar').length}</b>amenazas cerradas por error</div></div>
   <div class="fila"><button data-a="copiar-csv">Copiar datos en CSV</button><button data-a="borrar">Borrar mi avance</button></div>
   <div class="scroll"><table><thead><tr><th>Caso</th><th>Modo</th><th class="n">Nota</th></tr></thead><tbody>${h.slice(-60).reverse().map((x) => `<tr><td>${esc(casoDe(x.id)?.titulo ?? x.id)}</td><td>${esc(x.modo)}</td><td class="n">${esc(x.nota)}</td></tr>`).join('')}</tbody></table></div>`}</div>`);
+  pintarResguardo();
 }
 async function copiar(t) {
   try { await navigator.clipboard.writeText(t); avisar('Copiado.'); } catch {
@@ -300,12 +351,16 @@ main.addEventListener('click', (ev) => {
     if (a === 'terminar') finGuardia(); else { E = Deposito.vacio(); guardar(); vHistorial(); avisar('Avance borrado.'); }
   }
   if (a === 'todos' || a === 'ninguno') for (const c of document.querySelectorAll('[name=amb]')) c.checked = a === 'todos';
+  if (a === 'descargar') descargarAvance();
+  if (a === 'elegir-copia') $('#archivo-copia').click();
+  if (a === 'mas-tarde') { E.copia.aviso = Deposito.aprobados(E); guardar(); vPanel(); }
   if (a === 'otra') { E.guardia = null; guardar(); location.hash = '#guardia'; }
   if (a === 'copiar-informe') copiar(textoInforme(E.guardia, Motor.informe(E.guardia)));
   if (a === 'copiar-csv') { const k = ['cuando', 'modo', 'id', 'nota', 'veredicto', 'esperado', 'accion', 'accionEsperada', 'pistas', 'plazo', 'respuesta']; copiar([k.join(','), ...E.historial.map((x) => k.map((z) => String(x[z] ?? '').replace(/^[=+@\t\r-]+/, '').replaceAll(',', ' ')).join(','))].join('\n')); }
 });
 main.addEventListener('input', (ev) => {
   const t = ev.target;
+  if (t.type === 'file') { const [archivo] = t.files; t.value = ''; if (archivo) restaurarAvance(archivo); return; }
   if (t.id === 'filtro-q') { filtro.q = t.value; pintarRegistros(); return; }
   if (t.id === 'filtro-f') { filtro.f = t.value; pintarRegistros(); return; }
   if (!actual) return;
@@ -344,6 +399,14 @@ function ruta() {
   for (const a of document.querySelectorAll('nav a')) a.hash === '#' + sec ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current');
   if (!h.startsWith('ambito-') && h !== 'como') scrollTo(0, 0);
 }
+// Dos pestañas abiertas: se suma lo que guardó la otra, para que ninguna pise el avance.
+addEventListener('storage', (ev) => {
+  if (ev.key !== CLAVE || !ev.newValue) return;
+  const otra = Deposito.leer(ev.newValue), vista = location.hash.slice(1);
+  if (Deposito.sinAvance(otra)) E = { ...otra, guardia: vista === 'turno' ? E.guardia : otra.guardia };
+  else { const propia = E.guardia; E = Deposito.combinar(E, otra); E.guardia = vista === 'turno' ? propia : otra.guardia; if (otra.copia.cuando > E.copia.cuando) E.copia = otra.copia; }
+  if (['panel', 'progresivo', 'historial'].includes(vista)) VISTAS.get(vista)();
+});
 addEventListener('hashchange', () => { if (location.hash === '#principal') { main.focus(); return; } ruta(); });
 
 /* ---------- Tema y luz de los botones ---------- */

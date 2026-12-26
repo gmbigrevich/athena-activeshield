@@ -3,7 +3,7 @@
    Se arma un estado nuevo solo con los campos conocidos; lo demás se descarta. */
 const VERSION_DATOS = 4;
 const Deposito = (() => {
-  const MAX_HISTORIAL = 2000;
+  const MAX_HISTORIAL = 2000, MAX_COPIA = 4e6, PROGRAMA = 'athena-activeshield';
   const PERMITIDO = { veredicto: ['vp', 'fp', 'benigno'], accion: ['cerrar', 'escalar', 'contener'], rep: ['no', 'organismo', 'provincia'], estado: ['pendiente', 'cola', 'cerrada', 'perdida'], modo: ['progresivo', 'tiempo real'], plazo: ['en plazo', 'vencida'] };
   const objeto = (x) => (x !== null && typeof x === 'object' && !Array.isArray(x) ? x : {});
   const lista = (x) => (Array.isArray(x) ? x : []);
@@ -12,7 +12,9 @@ const Deposito = (() => {
   const entero = (x, min, max, otro) => Math.round(numero(x, min, max, otro));
   const uno = (x, campo, otro = null) => (PERMITIDO[campo].includes(x) ? x : otro);
   const caso = (id) => CASOS.find((c) => c.id === id);
-  const vacio = () => ({ v: VERSION_DATOS, prog: {}, borradores: {}, historial: [], guardia: null });
+  const vacio = () => ({ v: VERSION_DATOS, prog: {}, borradores: {}, historial: [], guardia: null, copia: { cuando: '', casos: 0, aviso: 0 } });
+
+  const fecha = (x) => { const ms = typeof x === 'string' ? Date.parse(x) : NaN; return Number.isNaN(ms) ? '' : new Date(ms).toISOString(); };
 
   function respuesta(x, c) {
     const r = objeto(x), campos = objeto(r.campos);
@@ -39,9 +41,9 @@ const Deposito = (() => {
   }
   function historial(x) {
     return lista(x).slice(-MAX_HISTORIAL).flatMap((dato) => {
-      const h = objeto(dato), c = caso(h.id), fecha = typeof h.cuando === 'string' ? Date.parse(h.cuando) : NaN;
+      const h = objeto(dato), c = caso(h.id);
       if (!c) return [];
-      return [{ cuando: Number.isNaN(fecha) ? '' : new Date(fecha).toISOString(), modo: uno(h.modo, 'modo', 'progresivo'), id: c.id, nota: entero(h.nota, 0, 100, 0),
+      return [{ cuando: fecha(h.cuando), modo: uno(h.modo, 'modo', 'progresivo'), id: c.id, nota: entero(h.nota, 0, 100, 0),
         veredicto: uno(h.veredicto, 'veredicto'), esperado: uno(h.esperado, 'veredicto', c.veredicto), accion: uno(h.accion, 'accion'), accionEsperada: uno(h.accionEsperada, 'accion', c.accion),
         pistas: entero(h.pistas, 0, 10, 0), plazo: uno(h.plazo, 'plazo', ''), respuesta: numero(h.respuesta, 0, 1e7, '') }];
     });
@@ -58,7 +60,35 @@ const Deposito = (() => {
     }
     limpio.historial = historial(g.historial);
     if (anterior === VERSION_DATOS) limpio.guardia = guardia(g.guardia);
+    const copia = objeto(g.copia);
+    limpio.copia = { cuando: fecha(copia.cuando), casos: entero(copia.casos, 0, CASOS.length, 0), aviso: entero(copia.aviso, 0, CASOS.length, 0) };
     return limpio;
   }
-  return { vacio, leer };
+  const aprobados = (e) => CASOS.filter((c) => (e.prog[c.id]?.mejor ?? 0) >= Motor.APTO).length;
+  const sinAvance = (e) => !e.historial.length && !Object.keys(e.prog).length;
+  /** Une dos avances sin perder nada: queda la mejor nota de cada caso y el historial de ambos, sin repetir. */
+  function combinar(a, b) {
+    const e = { ...a, prog: {}, borradores: {} };
+    for (const { id } of CASOS) {
+      const [x, y] = [a.prog[id], b.prog[id]], intentos = Math.max(x?.intentos ?? 0, y?.intentos ?? 0);
+      if (x || y) e.prog[id] = { mejor: Math.max(x?.mejor ?? 0, y?.mejor ?? 0), intentos };
+      // Los datos del caso dependen del número de intento: un ticket a medio hacer solo sirve si ese número no cambió.
+      const borrador = [a, b].find((z) => z.borradores[id] && (z.prog[id]?.intentos ?? 0) === intentos);
+      if (borrador) e.borradores[id] = borrador.borradores[id];
+    }
+    const unicos = new Map([...b.historial, ...a.historial].map((h) => [`${h.cuando}|${h.id}|${h.modo}|${h.nota}`, h]));
+    e.historial = [...unicos.values()].sort((x, y) => (x.cuando < y.cuando ? -1 : x.cuando > y.cuando ? 1 : 0)).slice(-MAX_HISTORIAL);
+    e.guardia = a.guardia ?? b.guardia;
+    return e;
+  }
+  const crearCopia = (e, cuando) => JSON.stringify({ programa: PROGRAMA, formato: 1, creada: cuando, datos: e });
+  /** Lee un archivo de copia con la misma validación que los datos guardados. Devuelve null si no es una copia con avance. */
+  function leerCopia(archivo) {
+    if (typeof archivo !== 'string' || archivo.length > MAX_COPIA) return null;
+    let x; try { x = objeto(JSON.parse(archivo)); } catch { return null; }
+    if (x.programa !== PROGRAMA) return null;
+    const e = leer(JSON.stringify(objeto(x.datos)));
+    return sinAvance(e) ? null : e;
+  }
+  return { vacio, leer, aprobados, sinAvance, combinar, crearCopia, leerCopia, MAX_COPIA };
 })();
