@@ -2,7 +2,7 @@
 
 Resumen por versión. Las fechas corresponden a la hora de Argentina.
 
-## 0.7.0 (26/12/2026, versión de pruebas)
+## 0.7.0 (26/12/2026)
 
 - Seguridad: política de contenido estricta con huellas, sin conexiones externas y con Trusted Types.
 - Los datos guardados en el navegador se validan campo por campo. Antes, un dato alterado podía ejecutar código o dejar la página en blanco.
