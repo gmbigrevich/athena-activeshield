@@ -4,7 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="@logo-chico"><title>Iniciativa Athena ActiveShield</title>
-<meta name="claude:search" content="Simulador para practicar como analista SOC de nivel 1 con escenarios ficticios ambientados en el Poder Ejecutivo y los entes de la Provincia del Chubut, Argentina. No es un sitio oficial. Se investigan alertas con registros, se decide cerrar, escalar o contener, y se recibe corrección. Tiene un modo progresivo por organismos y una guardia en tiempo real con plazos. Muestra el logotipo de Grupo Athena rodeado por una rueda con las tareas de un SOC, en azul noche y celeste.">
+<meta name="claude:search" content="Simulador para practicar como analista SOC de nivel 1 con escenarios ficticios ambientados en el Poder Ejecutivo y los entes de la Provincia del Chubut, Argentina. No es un sitio oficial. Se investigan alertas con registros, se decide cerrar, escalar o contener, y se recibe corrección. Tiene un modo progresivo por organismos y una guardia en tiempo real con plazos. Muestra el logotipo de Grupo Athena rodeado por una rueda con las tareas de un SOC, en azul noche y celeste, con modo día y modo oscuro.">
+<script>
+/* El tema elegido se aplica antes de dibujar la página, para que no parpadee. */
+try{const t=localStorage.getItem('athena-tema');if(t==='claro'||t==='oscuro')document.documentElement.dataset.tema=t}catch{}
+</script>
 <style>
 /* @fuentes */
 /* @estilos */
@@ -14,17 +18,29 @@
 <a class="saltar" href="#principal">Ir al contenido</a>
 <header class="barra">
   <a class="marca" href="#inicio"><img src="@logo-chico" alt="" width="44" height="44">Athena ActiveShield</a>
-  <nav aria-label="Secciones">
+  <nav aria-label="Secciones" class="solo-simulador">
+    <a href="#panel">Panel</a>
     <a href="#progresivo">Progresivo</a>
     <a href="#guardia">Tiempo real</a>
     <a href="#manual">Manual</a>
     <a href="#historial">Historial</a>
   </nav>
+  <div class="mandos">
+    <button type="button" id="tema"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><g class="sol"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></g><path class="luna" d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></svg><span></span></button>
+    <a class="boton lleno solo-inicio" href="#panel">Entrar al simulador</a>
+  </div>
 </header>
 <main id="principal" tabindex="-1"></main>
 <footer>
-  <div class="grupo"><img src="@logo-chico" alt="Logotipo de Grupo Athena" width="56" height="56"><p><strong>Grupo Athena</strong><br>Athena ActiveShield, simulador SOC L1 en el ámbito público. Edición Chubut</p></div>
-  <p><strong>No es un sitio oficial del Gobierno del Chubut.</strong> Los nombres de los organismos son reales, pero los incidentes, las personas, los sistemas, los números de trámite y las direcciones son inventados. La Agencia de Tecnologías de la Información es una propuesta de Grupo Athena y hoy no existe. Es material de práctica y no reemplaza asesoramiento legal.</p>
+  <div class="pie">
+    <div class="grupo"><img src="@logo-chico" alt="Logotipo de Grupo Athena" width="56" height="56"><p><strong>Grupo Athena</strong><br>Athena ActiveShield, simulador SOC L1 en el ámbito público. Edición Chubut</p></div>
+    <p><strong>No es un sitio oficial del Gobierno del Chubut.</strong> Los nombres de los organismos son reales, pero los incidentes, las personas, los sistemas, los números de trámite y las direcciones son inventados. La Agencia de Tecnologías de la Información es una propuesta de Grupo Athena y hoy no existe. Es material de práctica y no reemplaza asesoramiento legal.</p>
+  </div>
+  <address class="contacto">
+    <h2>Contacto</h2>
+    <p><strong>German Bigrevich</strong><br>Estudiante de Tecnicatura en Seguridad Informática<br>Rawson - Chubut<br><a href="mailto:gmbigrevich@gmail.com">gmbigrevich@gmail.com</a></p>
+    <a class="boton lleno" id="contactar" href="mailto:gmbigrevich@gmail.com?subject=Consulta%20sobre%20Athena%20ActiveShield">Contactarme</a>
+  </address>
 </footer>
 <div id="aviso" role="status" aria-live="polite"></div>
 <script>

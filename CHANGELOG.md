@@ -2,6 +2,13 @@
 
 Resumen por versión. Las fechas corresponden a la hora de Argentina.
 
+## 0.6.0 (26/12/2026, versión de pruebas)
+
+- Página de inicio separada del simulador, que ahora arranca en un panel con el próximo caso, la guardia, el avance y los últimos tickets.
+- Estética nueva con la misma paleta: botones que se iluminan al pasar el puntero, trama de fondo y barrido de radar en la rueda.
+- Botón de modo día y modo oscuro. Recuerda la elección y, si no hay una, sigue la del dispositivo.
+- Contacto en la columna derecha del pie.
+
 ## 0.5.2 (25/12/2026)
 
 - Portada con el título «Simulador SOC L1» y el subtítulo «Objetivo: ámbito público en Chubut», cuatro píxeles menor.

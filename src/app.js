@@ -52,22 +52,54 @@ function escudo() {
   }).join('');
   const rotulos = PALABRAS.map((palabra, i) => { const [x, y] = punto(262, (i + 0.5) * 360 / PALABRAS.length); return `<text x="${x}" y="${Number(y) + 7}" text-anchor="${i < PALABRAS.length / 2 ? 'start' : 'end'}">${palabra}</text>`; }).join('');
   const hechos = CASOS.filter(aprobado).length;
-  return `<svg class="escudo" viewBox="-90 14 900 572" role="img" aria-label="Logotipo de Grupo Athena rodeado por las tareas de un SOC. Casos aprobados: ${hechos} de ${CASOS.length}."><defs><clipPath id="recorte"><circle cx="360" cy="300" r="143"/></clipPath></defs><image href="${LOGO}" x="216" y="156" width="288" height="288" clip-path="url(#recorte)"/>${anillos}${rotulos}</svg>`;
+  return `<div class="radar"><svg class="escudo" viewBox="-90 14 900 572" role="img" aria-label="Logotipo de Grupo Athena rodeado por las tareas de un SOC. Casos aprobados: ${hechos} de ${CASOS.length}."><defs><clipPath id="recorte"><circle cx="360" cy="300" r="143"/></clipPath></defs><image href="${LOGO}" x="216" y="156" width="288" height="288" clip-path="url(#recorte)"/>${anillos}${rotulos}</svg></div>`;
 }
-function vInicio() {
-  const hechos = CASOS.filter((c) => (E.prog[c.id]?.mejor ?? 0) >= Motor.APTO).length;
-  const enCurso = E.guardia && !E.guardia.fin;
+const estaAprobado = (c) => (E.prog[c.id]?.mejor ?? 0) >= Motor.APTO;
+const PASOS = [
+  ['Leé la alerta', 'Llega con un organismo, una severidad y la herramienta que la detectó.'],
+  ['Buscá la evidencia', 'Los registros mezclan el incidente con actividad normal. Marcás las líneas que lo prueban.'],
+  ['Decidí', 'Cerrar, escalar a N2 o contener. También definís a quién corresponde avisar.'],
+  ['Recibí la corrección', 'Cada criterio tiene su puntaje y su explicación. Con 70 puntos se aprueba.']
+];
+/** Página de presentación. Todo lo que es practicar queda detrás de «Entrar al simulador». */
+function vInicio(foco) {
+  const hechos = CASOS.filter(estaAprobado).length;
   main.innerHTML = `<div class="portada"><div class="ancho"><div class="texto">
     <div class="titulo"><h1>Simulador SOC L1</h1>
     <p class="objetivo">Objetivo: ámbito público en Chubut</p></div>
     <p>Tomá la guardia del Poder Ejecutivo del Chubut: investigá alertas de ${AMBITOS.length} organismos, decidí qué hacer y defendé tu decisión con evidencia.</p>
-    <div class="fila"><a class="boton lleno" href="#progresivo">${hechos ? 'Seguir el recorrido' : 'Empezar por el nivel 1'}</a><a class="boton" href="#${enCurso ? 'turno' : 'guardia'}">${enCurso ? 'Volver a la guardia' : 'Tomar una guardia'}</a></div>
-    <p class="suave">${hechos ? `Completaste ${hechos} de ${CASOS.length} casos del escudo.` : 'Cada caso aprobado completa una parte del escudo.'}</p>
+    <div class="fila"><a class="boton lleno" href="#panel">${hechos ? 'Seguir practicando' : 'Entrar al simulador'}</a><a class="boton" href="#como">Ver cómo se juega</a></div>
+    ${hechos ? `<p class="suave">Completaste ${hechos} de ${CASOS.length} casos del escudo.</p>` : ''}
   </div>${escudo()}</div></div>
-  <div class="ancho modos">
-    <section><h2>Dificultad progresiva</h2><p>Sin reloj. Elegís un organismo y avanzás del nivel 1 al 3. Las pistas son gratis al principio, después restan puntos y en el último nivel no hay.</p></section>
-    <section><h2>Tiempo real</h2><p>Las alertas entran solas y se acumulan, cada una con su plazo según la severidad. Vos decidís cuál atender primero. La corrección llega al terminar.</p></section>
+  <div class="ancho presentacion">
+    <section id="como" tabindex="-1"><h2>Así se trabaja un caso</h2><ol class="pasos">${PASOS.map(([t, d]) => `<li><h3>${t}</h3><p>${d}</p></li>`).join('')}</ol></section>
+    <section><h2>Dos maneras de practicar</h2><div class="modos">
+      <div class="modo"><h3>Dificultad progresiva</h3><p>Sin reloj. Elegís un organismo y avanzás del nivel 1 al 3. Las pistas son gratis al principio, después restan puntos y en el último nivel no hay.</p><a class="boton" href="#progresivo">Elegir un organismo</a></div>
+      <div class="modo"><h3>Tiempo real</h3><p>Las alertas entran solas y se acumulan, cada una con su plazo según la severidad. Vos decidís cuál atender primero. La corrección llega al terminar.</p><a class="boton" href="#guardia">Tomar una guardia</a></div>
+    </div></section>
+    <section><h2>${AMBITOS.length} organismos, ${CASOS.length} casos</h2><dl class="organismos">${Object.entries(GRUPOS).map(([g, nombre]) => `<div><dt>${nombre}</dt><dd>${AMBITOS.filter((a) => a.grupo === g).map((a) => a.corto).join(', ')}</dd></div>`).join('')}</dl></section>
   </div>`;
+  if (foco) document.getElementById(foco)?.focus();
+}
+
+/* ---------- Panel: punto de partida para practicar ---------- */
+/** Primero el organismo que se venía practicando; si no, el caso pendiente de menor nivel. */
+function siguienteCaso() {
+  const pendientes = CASOS.filter((c) => Motor.habilitado(c, E.prog) && !estaAprobado(c)).sort((a, b) => a.nivel - b.nivel);
+  const reciente = casoDe(E.historial.at(-1)?.id)?.ambito;
+  return pendientes.find((c) => c.ambito === reciente) ?? pendientes[0];
+}
+function vPanel() {
+  const hechos = CASOS.filter(estaAprobado).length, c = siguienteCaso(), g = E.guardia && !E.guardia.fin ? E.guardia : null, h = E.historial;
+  main.innerHTML = `<div class="ancho pila panel"><h1>Panel</h1>
+  <div class="modos">
+    <section class="modo destacado">${c ? `<p class="suave">${h.length ? 'Seguí con este caso' : 'Empezá por este caso'}</p><h2>${esc(c.titulo)}</h2><p>${AMBITOS.find((a) => a.id === c.ambito).organismo}, nivel ${c.nivel}</p><div class="fila"><a class="boton lleno" href="#caso-${c.id}">Investigar</a><a class="boton" href="#progresivo">Elegir otro</a></div>` : '<h2>Recorrido completo</h2><p>Aprobaste todos los casos. Al repetirlos cambian las cuentas, los equipos y las direcciones.</p><a class="boton lleno" href="#progresivo">Repetir un caso</a>'}</section>
+    <section class="modo"><p class="suave">Tiempo real</p><h2>${g ? 'Tenés una guardia en pausa' : 'Guardia con reloj'}</h2><p>${g ? `Tiene ${g.alertas.length} alertas y sigue donde la dejaste.` : 'De 4 a 12 alertas que entran solas, cada una con su plazo.'}</p><a class="boton" href="#${g ? 'turno' : 'guardia'}">${g ? 'Volver a la guardia' : 'Tomar una guardia'}</a></section>
+  </div>
+  <div class="modos">
+    <section class="pila"><h2>Tu avance</h2><p>${hechos} de ${CASOS.length} casos aprobados</p>${[1, 2, 3].map((n) => { const l = CASOS.filter((x) => x.nivel === n), k = l.filter(estaAprobado).length; return `<div class="medida"><span>Nivel ${n}</span><span class="riel"><i style="width:${k / l.length * 100}%"></i></span><span class="n">${k} de ${l.length}</span></div>`; }).join('')}</section>
+    <section class="pila"><h2>Últimos tickets</h2>${h.length ? `<table><tbody>${h.slice(-4).reverse().map((x) => `<tr><td>${esc(casoDe(x.id)?.titulo ?? x.id)}</td><td class="n ${x.nota >= Motor.APTO ? 'si' : 'no'}">${esc(x.nota)}</td></tr>`).join('')}</tbody></table><a href="#historial">Ver el historial completo</a>` : '<p>Todavía no cerraste ninguno. Si es tu primera vez, el <a href="#manual">manual</a> explica los criterios de corrección.</p>'}</section>
+  </div></div>`;
 }
 
 /* ---------- Progresivo ---------- */
@@ -307,11 +339,33 @@ main.addEventListener('submit', (ev) => {
 function ruta() {
   const h = location.hash.slice(1); actual = null;
   if (h.startsWith('caso-')) vCaso(h.slice(5)); else if (h.startsWith('ambito-')) vProgresivo(h.slice(7));
-  else ({ progresivo: vProgresivo, guardia: vConfig, turno: vTurno, informe: vInforme, manual: vManual, historial: vHistorial }[h] ?? vInicio)();
+  else if (h === 'como') vInicio(h);
+  else ({ panel: vPanel, progresivo: vProgresivo, guardia: vConfig, turno: vTurno, informe: vInforme, manual: vManual, historial: vHistorial }[h] ?? (() => vInicio()))();
+  document.body.dataset.zona = $('.portada') ? 'inicio' : 'simulador';
   const sec = h.startsWith('caso-') || h.startsWith('ambito-') ? 'progresivo' : h === 'turno' || h === 'informe' ? 'guardia' : h;
   for (const a of document.querySelectorAll('nav a')) a.hash === '#' + sec ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current');
-  if (!h.startsWith('ambito-')) scrollTo(0, 0);
+  if (!h.startsWith('ambito-') && h !== 'como') scrollTo(0, 0);
 }
 addEventListener('hashchange', () => { if (location.hash === '#principal') { main.focus(); return; } ruta(); });
+
+/* ---------- Tema y luz de los botones ---------- */
+const raiz = document.documentElement, noche = matchMedia('(prefers-color-scheme: dark)');
+const esOscuro = () => { const e = getComputedStyle(raiz).colorScheme; return e === 'dark' || (e !== 'light' && noche.matches); };
+const pintarTema = () => { const o = esOscuro(); raiz.dataset.vista = o ? 'oscuro' : 'claro'; $('#tema span').textContent = o ? 'Modo día' : 'Modo oscuro'; };
+$('#tema').addEventListener('click', () => {
+  raiz.dataset.tema = esOscuro() ? 'claro' : 'oscuro';
+  try { localStorage.setItem('athena-tema', raiz.dataset.tema); } catch { /* vale hasta cerrar la página */ }
+  pintarTema();
+});
+noche.addEventListener('change', pintarTema);
+new MutationObserver(pintarTema).observe(raiz, { attributeFilter: ['data-theme'] });
+pintarTema();
+addEventListener('pointermove', (e) => {
+  const b = e.target.closest?.('button,.boton,a.nivel,.op'); if (!b) return;
+  const r = b.getBoundingClientRect();
+  b.style.setProperty('--x', `${e.clientX - r.left}px`); b.style.setProperty('--y', `${e.clientY - r.top}px`);
+}, { passive: true });
+// Si la persona no tiene un programa de correo, la dirección le queda copiada.
+$('#contactar').addEventListener('click', () => { navigator.clipboard?.writeText('gmbigrevich@gmail.com').then(() => avisar('Se copió la dirección de correo: gmbigrevich@gmail.com'), () => {}); });
 setInterval(tic, 1000);
 ruta();
