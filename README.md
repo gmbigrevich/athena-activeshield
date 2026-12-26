@@ -23,6 +23,10 @@ Los ministerios y secretarías siguen https://chubut.gob.ar/institucional (dicie
 
 En cada ticket se decide a quién avisar: al referente del organismo o también a la autoridad que coordina la respuesta provincial, según el alcance. Esa autoridad es la Agencia de Tecnologías de la Información, un ente autárquico propuesto por Grupo Athena que hoy no existe. Es un criterio didáctico, no un procedimiento oficial.
 
+## Seguridad
+
+La página no tiene servidor, cuentas ni dependencias, y no envía datos. Las medidas aplicadas, los límites y la forma de avisar una falla están en [SECURITY.md](SECURITY.md).
+
 ## Uso
 
 Se juega en https://gmbigrevich.github.io/athena-activeshield/. Para usarlo sin conexión, descargá `dist/index.html` y abrilo en el navegador. Para modificarlo hace falta Node.js 20 o superior; no hay dependencias que instalar.

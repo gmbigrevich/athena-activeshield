@@ -2,6 +2,15 @@
 
 Resumen por versión. Las fechas corresponden a la hora de Argentina.
 
+## 0.7.0 (26/12/2026, versión de pruebas)
+
+- Seguridad: política de contenido estricta con huellas, sin conexiones externas y con Trusted Types.
+- Los datos guardados en el navegador se validan campo por campo. Antes, un dato alterado podía ejecutar código o dejar la página en blanco.
+- Los enlaces con nombres reservados, como `#constructor`, llevan al inicio en lugar de una pantalla vacía.
+- La página pública no se muestra dentro de otra. El CSV copiado no puede iniciar fórmulas.
+- Flujos de GitHub con acciones fijadas por huella y permisos mínimos, análisis CodeQL y Dependabot.
+- `SECURITY.md` y diez pruebas de seguridad.
+
 ## 0.6.1 (26/12/2026)
 
 - Corrección: el botón de modo día no hacía efecto cuando el visor imponía un tema oscuro. Cada modo tiene ahora su paleta completa e independiente.

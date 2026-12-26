@@ -1,0 +1,12 @@
+# El proyecto no tiene dependencias de npm. Solo se vigilan las acciones de GitHub.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      acciones:
+        patterns: ['*']

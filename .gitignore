@@ -7,3 +7,10 @@ __pycache__/
 Thumbs.db
 .vscode/
 .idea/
+# Credenciales: nunca se suben.
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.pfx

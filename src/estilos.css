@@ -91,7 +91,7 @@ textarea{min-height:104px;resize:vertical}
 .medida{display:grid;grid-template-columns:64px minmax(0,1fr) 72px;gap:14px;align-items:center}
 .medida .n{text-align:right;font-variant-numeric:tabular-nums}
 .riel{height:10px;border-radius:5px;background:var(--rueda1);overflow:hidden}
-.riel i{display:block;height:100%;background:var(--acento);border-radius:inherit}
+.riel i{display:block;width:calc(var(--n,0)*1%);height:100%;background:var(--acento);border-radius:inherit}
 
 /* Progresivo */
 .ambitos{display:grid;border-top:2px solid var(--tinta)}
@@ -176,3 +176,6 @@ details>div{padding:6px 0 18px}
 @media(max-width:520px){.barra nav{order:3;width:100%;justify-content:space-between;gap:0 8px;font-size:.93rem}.barra{gap:0 10px}
   #tema span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
   .pasos{grid-template-columns:minmax(0,1fr)}.mandos .solo-inicio{display:none}}
+/* Ajustes que antes estaban dentro del HTML */
+.ancho.angosto{max-width:980px}.pila.amplia{gap:28px}.grupo-titulo{margin-top:20px}h1.menor{font-size:clamp(1.6rem,3.4vw,2.2rem)}
+.aire{padding:12px 0}.fila.extremos{justify-content:space-between}.resultado.pegado{margin:0}.fina{font-weight:400}
