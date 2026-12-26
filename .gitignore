@@ -1,0 +1,9 @@
+# La planilla de revisión contiene las soluciones: se genera, no se sube.
+*.xlsx
+*.docx
+node_modules/
+__pycache__/
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

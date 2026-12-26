@@ -1,0 +1,38 @@
+# Historial de cambios
+
+Resumen por versión. Las fechas corresponden a la hora de Argentina.
+
+## 0.5.2 (25/12/2026)
+
+- Portada con el título «Simulador SOC L1» y el subtítulo «Objetivo: ámbito público en Chubut», cuatro píxeles menor.
+- Archivos para el repositorio: este historial, pruebas automáticas en GitHub y captura de portada.
+
+## 0.5.1 (25/12/2026)
+
+- La rueda pasa de 16 palabras a cuatro: Análisis, Contención, Escalamiento y Respuesta.
+
+## 0.5.0 (25/12/2026)
+
+- La Agencia de Tecnologías de la Información, propuesta de Grupo Athena, queda como única autoridad de respuesta.
+- La rueda muestra palabras fijas en lugar de los organismos. Los anillos indican el avance por nivel.
+- Se reescriben los fragmentos breves que derivaban de Blue-Jr.
+- Se reinician los tickets a medio completar y la última guardia; el avance y el historial se conservan.
+
+## 0.4.0 (25/12/2026)
+
+- Autoridad de respuesta elegible en el manual.
+- Generador de la planilla de revisión, con la solución y el fundamento de cada caso.
+
+## 0.3.0 (24/12/2026)
+
+- De 20 a 32 organismos y de 60 a 96 casos: entes autárquicos, puertos, Banco del Chubut, Escribanía, Servicios Públicos y Financiamiento.
+
+## 0.2.0 (24/12/2026)
+
+- Enfoque en el Poder Ejecutivo del Chubut: 20 organismos y 60 casos.
+- La pregunta sobre CERT.ar se reemplaza por «¿A quién corresponde avisar?».
+
+## 0.1.0 (24/12/2026)
+
+- Primera versión: 24 casos en ocho ámbitos ficticios, con dificultad progresiva y tiempo real.
+- Logotipo y paleta de Grupo Athena.

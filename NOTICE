@@ -1,0 +1,13 @@
+Iniciativa Athena ActiveShield
+El logotipo (src/img/) pertenece a Grupo Athena y no queda cubierto por la licencia MIT del código.
+
+Material de terceros incluido o citado:
+
+Archivo y Chivo Mono, de Omnibus-Type
+  SIL Open Font License 1.1 (src/fuentes/OFL-archivo.txt y src/fuentes/OFL-chivo-mono.txt).
+
+MITRE ATT&CK
+  Se citan identificadores de técnicas con nombres resumidos en español. ATT&CK es una marca de The MITRE Corporation.
+
+Generador de números pseudoaleatorios
+  Implementación propia del algoritmo xorshift: G. Marsaglia, "Xorshift RNGs", Journal of Statistical Software 8(14), 2003.
