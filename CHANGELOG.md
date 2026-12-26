@@ -2,7 +2,7 @@
 
 Resumen por versión. Las fechas corresponden a la hora de Argentina.
 
-## 0.8.0 (26/12/2026, versión de pruebas)
+## 0.8.0 (26/12/2026)
 
 - Copia del avance: se descarga en un archivo y se restaura desde el historial. Al restaurar se combinan los dos avances y queda la mejor nota de cada caso.
 - Recordatorio en el panel cada cinco casos aprobados sin copia.
