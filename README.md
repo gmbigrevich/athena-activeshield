@@ -25,13 +25,15 @@ En cada ticket se decide a quién avisar: al referente del organismo o también 
 
 ## Uso
 
-Descargá `dist/index.html` y abrilo en el navegador. Para modificarlo hace falta Node.js 20 o superior; no hay dependencias que instalar.
+Se juega en https://gmbigrevich.github.io/athena-activeshield/. Para usarlo sin conexión, descargá `dist/index.html` y abrilo en el navegador. Para modificarlo hace falta Node.js 20 o superior; no hay dependencias que instalar.
 
 ```
 npm test        # pruebas de contenido y motor
 npm run build   # genera dist/index.html
 python3 scripts/planilla-revision.py   # planilla con las soluciones para revisores; requiere openpyxl
 ```
+
+Cada cambio en `main` corre las pruebas y, si pasan, publica `dist/` en GitHub Pages.
 
 ## Estructura
 

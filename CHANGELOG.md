@@ -5,7 +5,7 @@ Resumen por versión. Las fechas corresponden a la hora de Argentina.
 ## 0.5.2 (25/12/2026)
 
 - Portada con el título «Simulador SOC L1» y el subtítulo «Objetivo: ámbito público en Chubut», cuatro píxeles menor.
-- Archivos para el repositorio: este historial, pruebas automáticas en GitHub y captura de portada.
+- Archivos para el repositorio: este historial, pruebas automáticas, publicación en GitHub Pages y captura de portada.
 
 ## 0.5.1 (25/12/2026)
 
