@@ -2,6 +2,10 @@
 
 Resumen por versión. Las fechas corresponden a la hora de Argentina.
 
+## 0.6.1 (26/12/2026, versión de pruebas)
+
+- Corrección: el botón de modo día no hacía efecto cuando el visor imponía un tema oscuro. Cada modo tiene ahora su paleta completa e independiente.
+
 ## 0.6.0 (26/12/2026, versión de pruebas)
 
 - Página de inicio separada del simulador, que ahora arranca en un panel con el próximo caso, la guardia, el avance y los últimos tickets.

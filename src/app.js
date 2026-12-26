@@ -349,16 +349,13 @@ function ruta() {
 addEventListener('hashchange', () => { if (location.hash === '#principal') { main.focus(); return; } ruta(); });
 
 /* ---------- Tema y luz de los botones ---------- */
-const raiz = document.documentElement, noche = matchMedia('(prefers-color-scheme: dark)');
-const esOscuro = () => { const e = getComputedStyle(raiz).colorScheme; return e === 'dark' || (e !== 'light' && noche.matches); };
-const pintarTema = () => { const o = esOscuro(); raiz.dataset.vista = o ? 'oscuro' : 'claro'; $('#tema span').textContent = o ? 'Modo día' : 'Modo oscuro'; };
+const raiz = document.documentElement;
+const pintarTema = () => { $('#tema span').textContent = raiz.dataset.vista === 'oscuro' ? 'Modo día' : 'Modo oscuro'; };
 $('#tema').addEventListener('click', () => {
-  raiz.dataset.tema = esOscuro() ? 'claro' : 'oscuro';
-  try { localStorage.setItem('athena-tema', raiz.dataset.tema); } catch { /* vale hasta cerrar la página */ }
+  raiz.dataset.vista = raiz.dataset.vista === 'oscuro' ? 'claro' : 'oscuro';
+  try { localStorage.setItem('athena-tema', raiz.dataset.vista); } catch { /* vale hasta cerrar la página */ }
   pintarTema();
 });
-noche.addEventListener('change', pintarTema);
-new MutationObserver(pintarTema).observe(raiz, { attributeFilter: ['data-theme'] });
 pintarTema();
 addEventListener('pointermove', (e) => {
   const b = e.target.closest?.('button,.boton,a.nivel,.op'); if (!b) return;

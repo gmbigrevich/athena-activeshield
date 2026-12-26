@@ -7,7 +7,9 @@
 <meta name="claude:search" content="Simulador para practicar como analista SOC de nivel 1 con escenarios ficticios ambientados en el Poder Ejecutivo y los entes de la Provincia del Chubut, Argentina. No es un sitio oficial. Se investigan alertas con registros, se decide cerrar, escalar o contener, y se recibe corrección. Tiene un modo progresivo por organismos y una guardia en tiempo real con plazos. Muestra el logotipo de Grupo Athena rodeado por una rueda con las tareas de un SOC, en azul noche y celeste, con modo día y modo oscuro.">
 <script>
 /* El tema elegido se aplica antes de dibujar la página, para que no parpadee. */
-try{const t=localStorage.getItem('athena-tema');if(t==='claro'||t==='oscuro')document.documentElement.dataset.tema=t}catch{}
+{let t=null;try{t=localStorage.getItem('athena-tema')}catch{}
+const d=document.documentElement,o=d.dataset.theme;
+d.dataset.vista=t==='claro'||t==='oscuro'?t:(o?o==='dark':matchMedia('(prefers-color-scheme: dark)').matches)?'oscuro':'claro'}
 </script>
 <style>
 /* @fuentes */

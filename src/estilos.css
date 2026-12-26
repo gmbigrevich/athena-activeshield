@@ -1,15 +1,11 @@
 /* Paleta tomada del logotipo de Grupo Athena: azul noche, azul señal y celeste claro. */
-:root{color-scheme:light dark;
-  --papel:light-dark(#ffffff,#0b1626);--tinta:light-dark(#0d2038,#e6eef7);--suave:light-dark(#4b6078,#a3b5c9);
-  --campo:light-dark(#dcebf8,#16304f);--campo2:light-dark(#f1f7fc,#11223a);--linea:light-dark(#cddbe8,#2a405a);
-  --acento:light-dark(#1463a8,#63b8f5);--sobre:light-dark(#ffffff,#071526);
-  --rojo:light-dark(#b3263a,#ff97a2);--ocre:light-dark(#875000,#f0be72);--bien:light-dark(#0c665c,#74d3c5);
-  --h1:clamp(2rem,5vw,3.1rem);--luz:light-dark(#1463a824,#63b8f533);--brillo:light-dark(#1463a859,#63b8f580);--borde:light-dark(#b9d0e4,#2c4b6e);
-  --rueda1:light-dark(#dcebf8,#10253f);--rueda2:light-dark(#8dbde5,#1d4f82);--radio:10px;
+:root{--h1:clamp(2rem,5vw,3.1rem);--radio:10px;
   --mono:"Chivo Mono Variable",ui-monospace,Menlo,Consolas,monospace}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-/* La elección con el botón gana sobre la del sistema. */
-:root[data-tema=claro]{color-scheme:light}:root[data-tema=oscuro]{color-scheme:dark}
+/* Cada modo trae su paleta completa. No depende del tema del dispositivo ni del visor: data-vista la decide el botón. */
+:root,:root[data-vista=claro]{--papel:#ffffff;--tinta:#0d2038;--suave:#4b6078;--campo:#dcebf8;--campo2:#f1f7fc;--linea:#cddbe8;--acento:#1463a8;--sobre:#ffffff;--rojo:#b3263a;--ocre:#875000;--bien:#0c665c;--luz:#1463a824;--brillo:#1463a859;--borde:#b9d0e4;--rueda1:#dcebf8;--rueda2:#8dbde5;--luz-llena:#ffffff2e}
+:root[data-vista=oscuro]{--papel:#0b1626;--tinta:#e6eef7;--suave:#a3b5c9;--campo:#16304f;--campo2:#11223a;--linea:#2a405a;--acento:#63b8f5;--sobre:#071526;--rojo:#ff97a2;--ocre:#f0be72;--bien:#74d3c5;--luz:#63b8f533;--brillo:#63b8f580;--borde:#2c4b6e;--rueda1:#10253f;--rueda2:#1d4f82;--luz-llena:#ffffff73}
+:root[data-vista=claro],[data-vista=claro] body{color-scheme:light!important}
+:root[data-vista=oscuro],[data-vista=oscuro] body{color-scheme:dark!important}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--papel);color:var(--tinta);font:16px/1.55 "Archivo Variable",Archivo,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{line-height:1.1;margin:0;font-weight:700;text-wrap:balance}
@@ -43,7 +39,7 @@ footer{border-top:1px solid var(--linea);background:var(--campo2);padding:32px m
 .contacto h2{font-size:1.15rem}
 
 button,.boton{position:relative;font:inherit;font-weight:650;min-height:44px;padding:9px 18px;border-radius:var(--radio);border:1.5px solid var(--acento);background:transparent;color:var(--acento);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;transition:box-shadow .25s,border-color .25s}
-.lleno{background:var(--acento);color:var(--sobre);--luz:light-dark(#ffffff2e,#ffffff73)}
+.lleno{background:var(--acento);color:var(--sobre);--luz:var(--luz-llena)}
 /* Una luz sigue al puntero dentro del botón y el borde irradia hacia afuera. */
 :is(button,.boton,a.nivel,.op span){isolation:isolate}
 :is(button,.boton,a.nivel,.op span)::after{content:"";z-index:-1;position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .25s;background:radial-gradient(110px circle at var(--x,50%) var(--y,50%),var(--luz),transparent)}
