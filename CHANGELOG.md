@@ -2,6 +2,10 @@
 
 Resumen por versión. Las fechas corresponden a la hora de Argentina.
 
+## 0.9.0 (28/12/2026, versión de pruebas)
+
+- Manual: sección sobre las ventajas y desventajas de no contar con un equipo oficial de respuesta a incidentes, con las etapas de un playbook, el cuidado según el tipo de dato y los estándares de referencia.
+
 ## 0.8.0 (26/12/2026)
 
 - Copia del avance: se descarga en un archivo y se restaura desde el historial. Al restaurar se combinan los dos avances y queda la mejor nota de cada caso.
