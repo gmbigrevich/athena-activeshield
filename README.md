@@ -8,7 +8,7 @@ Sirve para practicar como analista SOC de nivel 1 en la administración pública
 
 ## Modos
 
-- **Dificultad progresiva.** Tres niveles por organismo, sin reloj. Con 70 puntos se abre el siguiente. Las pistas son gratis en el nivel 1, restan 5 puntos en el 2 y no existen en el 3.
+- **Dificultad progresiva.** Tres niveles por organismo, sin reloj. Con 70 puntos se abre el siguiente, siempre que se haya marcado evidencia y no se haya cerrado una amenaza real. Las pistas son gratis en el nivel 1, restan 5 puntos en el 2 y no existen en el 3.
 - **Tiempo real.** Una guardia de 4, 8 o 12 alertas que entran solas, con plazo según la severidad. Al final informa cumplimiento de plazos, MTTA, MTTR y precisión.
 
 ## Organismos

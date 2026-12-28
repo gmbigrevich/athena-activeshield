@@ -62,7 +62,7 @@ const PASOS = [
   ['Leé la alerta', 'Llega con un organismo, una severidad y la herramienta que la detectó.'],
   ['Buscá la evidencia', 'Los registros mezclan el incidente con actividad normal. Marcás las líneas que lo prueban.'],
   ['Decidí', 'Cerrar, escalar a N2 o contener. También definís a quién corresponde avisar.'],
-  ['Recibí la corrección', 'Cada criterio tiene su puntaje y su explicación. Con 70 puntos se aprueba.']
+  ['Recibí la corrección', 'Cada criterio tiene su puntaje y su explicación. Se aprueba con 70 puntos, si marcaste evidencia y no cerraste una amenaza real.']
 ];
 /** Página de presentación. Todo lo que es practicar queda detrás de «Entrar al simulador». */
 function vInicio(foco) {
@@ -151,7 +151,7 @@ function vPanel() {
 /* ---------- Progresivo ---------- */
 function vProgresivo(foco) {
   const NOM = { 1: 'Nivel 1, con guía', 2: 'Nivel 2, pistas con costo', 3: 'Nivel 3, sin ayuda' };
-  dibujar(main, `<div class="ancho pila"><h1>Recorrido por organismos</h1><p>Con ${Motor.APTO} puntos o más se abre el nivel siguiente de ese organismo. Al repetir un caso cambian las cuentas, los equipos y las direcciones.</p>
+  dibujar(main, `<div class="ancho pila"><h1>Recorrido por organismos</h1><p>Al aprobar un caso, con ${Motor.APTO} puntos o más, se abre el nivel siguiente de ese organismo. Al repetir un caso cambian las cuentas, los equipos y las direcciones.</p>
   ${Object.entries(GRUPOS).map(([g, nombre]) => `<h2 class="grupo-titulo">${nombre}</h2><div class="ambitos">${AMBITOS.filter((a) => a.grupo === g).map((a) => `<section class="ambito" id="a-${a.id}"><div><h3>${a.organismo}</h3>${a.nota ? `<p class="suave">${a.nota}</p>` : ''}</div><div class="niveles">${CASOS.filter((c) => c.ambito === a.id).map((c) => {
     const p = E.prog[c.id], ok = Motor.habilitado(c, E.prog);
     const cuerpo = `<span class="suave">${NOM[c.nivel]}</span><strong>${ok ? esc(c.titulo) : 'Aprobá el nivel anterior'}</strong>${p ? `<span class="nota">Mejor nota: ${esc(p.mejor)}</span>` : ''}`;
@@ -178,7 +178,8 @@ function mesa(al, r, modo) {
     <label class="campo"><span>Técnica MITRE ATT&amp;CK</span><select id="mitre"><option value="">Elegir…</option>${Object.entries(TECNICAS).map(([k, t]) => `<option value="${k}" ${r.mitre === k ? 'selected' : ''}>${k === 'NA' ? t : `${k} ${t}`}</option>`).join('')}</select></label></fieldset>
     <fieldset><legend>¿Hay datos personales afectados?</legend>${opciones('dp', { true: 'Sí', false: 'No' }, r.dp, 'dos')}</fieldset>
     <fieldset><legend>¿A quién corresponde avisar?</legend>${opciones('rep', REP, r.rep)}</fieldset>
-    <label class="campo"><span>Parte del incidente</span><textarea id="parte" maxlength="2000" placeholder="Qué pasó, a quién afecta, qué evidencia lo prueba y qué hiciste.">${esc(r.parte)}</textarea></label>
+    <label class="campo"><span>Parte del incidente</span><textarea id="parte" maxlength="2000" placeholder="Qué pasó, a quién afecta, qué evidencia lo prueba y qué hiciste." aria-describedby="cuidado">${esc(r.parte)}</textarea></label>
+    <p class="suave" id="cuidado">No escribas datos reales de personas ni de organismos: usá solo los del caso.</p>
     <button class="lleno" type="submit">Cerrar ticket</button><a href="#manual">Consultar criterios</a></form></div>`;
 }
 function pintarRegistros() {
@@ -206,11 +207,12 @@ function correccion(al, r, res) {
   const filas = [['Veredicto', VER[r.veredicto], VER[al.veredicto], r.veredicto === al.veredicto], ['Acción', ACC[r.accion], ACC[al.accion], r.accion === al.accion],
     ...res.campos.map((c) => [c.label, tec(c.valor), tec(c.esperado), c.ok]), ...res.marco.map((m) => [m.label, valor(m), esp(m), m.ok])];
   const opinables = [al.dp === null && 'los datos personales', al.rep === null && 'a quién avisar'].filter(Boolean);
-  return `<div class="pila"><p>${esc(al.explica)}</p>
-    <div class="scroll"><table><thead><tr><th>Punto</th><th>Tu respuesta</th><th>Esperado</th><th></th></tr></thead><tbody>${filas.map(([a, b, c, ok]) => `<tr><td>${esc(a)}</td><td>${esc(b || 'Sin responder')}</td><td>${esc(c)}</td><td>${si(ok)}</td></tr>`).join('')}</tbody></table></div>
+  const motivos = [res.amenazaPerdida && 'cerraste una amenaza real que había que atender', res.sinEvidencia && (res.evidencia.sobran > 2 ? 'marcaste demasiadas líneas que no prueban el caso' : 'no marcaste ninguna línea que pruebe el caso')].filter(Boolean);
+  return `<div class="pila">${motivos.length ? `<p class="pista"><strong>Así no se puede aprobar:</strong> ${motivos.join(' y ')}.${res.tope ? ` Por eso la nota queda en ${res.nota}.` : ''}</p>` : ''}<p>${esc(al.explica)}</p>
+    <div class="scroll"><table><thead><tr><th>Punto</th><th>Tu respuesta</th><th>Esperado</th><th>Resultado</th></tr></thead><tbody>${filas.map(([a, b, c, ok]) => `<tr><td>${esc(a)}</td><td>${esc(b || 'Sin responder')}</td><td>${esc(c)}</td><td>${si(ok)}</td></tr>`).join('')}</tbody></table></div>
     ${opinables.length ? `<p class="suave">En este caso ${opinables.join(' y ')} admite más de una respuesta razonable y no suma ni resta.</p>` : ''}
     <div class="scroll"><table><thead><tr><th>Criterio</th><th class="n">Puntos</th></tr></thead><tbody>${Object.entries(res.puntos).map(([k, n]) => `<tr><td>${CRIT[k]}${k === 'evidencia' ? `: ${res.evidencia.buenas} de ${res.evidencia.claves} líneas clave${res.evidencia.sobran ? ` y ${res.evidencia.sobran} de más` : ''}` : ''}${k === 'parte' && n < 10 ? `: ${[!res.parte.largo && 'desarrollalo un poco más', !res.parte.cita && 'citá al menos un dato clave'].filter(Boolean).join(' y ')}` : ''}</td><td class="n">${n} de ${Motor.PESOS[k]}</td></tr>`).join('')}${res.descuento ? `<tr><td>Pistas</td><td class="n">−${res.descuento}</td></tr>` : ''}</tbody></table></div>
-    <h3>Las líneas que resolvían el caso</h3><div class="registros">${al.registros.filter((l) => l.clave).map((x) => `<div class="reg era"><span></span><span>${x.t}</span><span>${x.f}</span><span class="m">${esc(x.m)}</span></div>`).join('')}</div></div>`;
+    <h2>Las líneas que resolvían el caso</h2><div class="registros">${al.registros.filter((l) => l.clave).map((x) => `<div class="reg era"><span></span><span>${x.t}</span><span>${x.f}</span><span class="m">${esc(x.m)}</span></div>`).join('')}</div></div>`;
 }
 function cerrarProg() {
   const { alerta: al, resp: r } = actual, res = Motor.corregir(al, r), antes = E.prog[al.id];
@@ -221,7 +223,7 @@ function cerrarProg() {
   dibujar(main, `<div class="ancho angosto"><div class="resultado"><div class="pila"><h1>${res.amenazaPerdida ? 'Cerraste una amenaza real' : res.apto ? 'Caso aprobado' : 'Todavía no alcanza'}</h1><p>${esc(al.titulo)}. ${esc(al.ambito.organismo)}.</p>
     <div class="fila">${res.apto && sig ? `<a class="boton lleno" href="#caso-${sig.id}">Ir al nivel ${sig.nivel}</a>` : ''}<a class="boton ${res.apto ? '' : 'lleno'}" href="#caso-${al.id}" data-repetir>Repetir con otros datos</a><a class="boton" href="#progresivo">Ver el recorrido</a></div></div>
     <div class="anillo ${res.apto ? '' : 'mal'}" data-n="${res.nota}"><b>${res.nota}</b>${res.apto ? 'Aprobado' : 'A revisar'}</div></div>${correccion(al, r, res)}</div>`);
-  scrollTo(0, 0); main.focus();
+  scrollTo(0, 0); titular(); anunciar();
 }
 
 /* ---------- Tiempo real ---------- */
@@ -339,15 +341,17 @@ function vManual() {
   <li><strong>Banco del Chubut:</strong> es una sociedad anónima y tiene reglas propias del sistema financiero, que el simulador no evalúa.</li>
   <li><strong>Dependencias con recorrido propio:</strong> Servicios Públicos y Financiamiento, que integran una secretaría y un ministerio.</li></ul>
   <p>Quedan fuera los poderes Judicial y Legislativo, los municipios, Petrominera, Chubut Deportes y la Casa del Chubut.</p></section>
-  <section><h2>Cómo se calcula la nota</h2><div class="scroll"><table><tbody>${Object.entries(Motor.PESOS).map(([k, n]) => `<tr><td>${CRIT[k]}</td><td class="n">${n} puntos</td></tr>`).join('')}</tbody></table></div><p>El parte se revisa por reglas simples: extensión mínima y al menos un dato clave citado. No evalúa la redacción.</p></section></div>`);
+  <section><h2>Cómo se calcula la nota</h2><div class="scroll"><table><tbody>${Object.entries(Motor.PESOS).map(([k, n]) => `<tr><td>${CRIT[k]}</td><td class="n">${n} puntos</td></tr>`).join('')}</tbody></table></div><p>Se aprueba con ${Motor.APTO} puntos y dos condiciones: no cerrar una amenaza real y marcar al menos una línea que pruebe el caso, con no más de dos líneas de más. Si falta alguna, la nota no pasa de ${Motor.APTO - 1}.</p><p>El parte se revisa por reglas simples: extensión mínima y al menos un dato clave citado. No evalúa la redacción.</p></section></div>`);
 }
+const VISIBLES = 60; // tickets que se listan en el historial
 function vHistorial() {
   const h = E.historial, media = (l) => (l.length ? Math.round(l.reduce((s, x) => s + x.nota, 0) / l.length) : null);
   dibujar(main, `<div class="ancho pila amplia"><h1>Historial</h1>${!h.length ? '<p>Todavía no cerraste ningún ticket. Cuando cierres el primero, vas a ver acá tu avance.</p><div><a class="boton lleno" href="#progresivo">Elegir un caso</a></div>' : ''}
   ${seccionCopia()}${!h.length ? '' : `<h2>Tus resultados</h2>
   <div class="cifras"><div><b>${h.length}</b>tickets cerrados</div><div><b>${media(h)}</b>nota media</div><div><b>${Math.round(h.filter((x) => x.veredicto === x.esperado).length / h.length * 100)} %</b>de veredictos correctos</div><div><b>${h.filter((x) => x.accionEsperada !== 'cerrar' && x.accion === 'cerrar').length}</b>amenazas cerradas por error</div></div>
   <div class="fila"><button data-a="copiar-csv">Copiar datos en CSV</button><button data-a="borrar">Borrar mi avance</button></div>
-  <div class="scroll"><table><thead><tr><th>Caso</th><th>Modo</th><th class="n">Nota</th></tr></thead><tbody>${h.slice(-60).reverse().map((x) => `<tr><td>${esc(casoDe(x.id)?.titulo ?? x.id)}</td><td>${esc(x.modo)}</td><td class="n">${esc(x.nota)}</td></tr>`).join('')}</tbody></table></div>`}</div>`);
+  ${h.length > VISIBLES ? `<p class="suave">La tabla muestra los últimos ${VISIBLES} tickets de ${h.length}. El CSV los incluye a todos.</p>` : ''}
+  <div class="scroll"><table><thead><tr><th>Caso</th><th>Modo</th><th class="n">Nota</th></tr></thead><tbody>${h.slice(-VISIBLES).reverse().map((x) => `<tr><td>${esc(casoDe(x.id)?.titulo ?? x.id)}</td><td>${esc(x.modo)}</td><td class="n">${esc(x.nota)}</td></tr>`).join('')}</tbody></table></div>`}</div>`);
   pintarResguardo();
 }
 async function copiar(t) {
@@ -359,11 +363,11 @@ async function copiar(t) {
 
 /* ---------- Eventos y rutas ---------- */
 main.addEventListener('click', (ev) => {
-  const ab = ev.target.closest('[data-abrir]'); if (ab) { if (ab.dataset.abrir !== guardiaCaso) { abrirEnGuardia(ab.dataset.abrir); scrollTo(0, 0); } return; }
-  const rep = ev.target.closest('[data-repetir]'); if (rep && location.hash === rep.getAttribute('href')) { ev.preventDefault(); ruta(); return; }
+  const ab = ev.target.closest('[data-abrir]'); if (ab) { if (ab.dataset.abrir !== guardiaCaso) { abrirEnGuardia(ab.dataset.abrir); scrollTo(0, 0); anunciar(); } return; }
+  const rep = ev.target.closest('[data-repetir]'); if (rep && location.hash === rep.getAttribute('href')) { ev.preventDefault(); ruta(); anunciar(); return; }
   const b = ev.target.closest('[data-a]'); if (!b) return;
   const a = b.dataset.a;
-  if (a === 'pista') { actual.resp.pistas++; guardar(); const y = scrollY; dibujar(main, mesa(actual.alerta, actual.resp, 'prog')); pintarRegistros(); scrollTo(0, y); }
+  if (a === 'pista') { actual.resp.pistas++; guardar(); const y = scrollY; dibujar(main, mesa(actual.alerta, actual.resp, 'prog')); pintarRegistros(); scrollTo(0, y); const p = [...document.querySelectorAll('.pista')].at(-1); if (p) { p.tabIndex = -1; p.focus({ preventScroll: true }); } }
   if (a === 'terminar' || a === 'borrar') {
     if (!b.dataset.seguro) { const t = b.textContent; b.dataset.seguro = 1; b.textContent = a === 'borrar' ? 'Confirmar: borrar todo' : 'Confirmar: terminar ahora'; setTimeout(() => { if (b.isConnected) { delete b.dataset.seguro; b.textContent = t; } }, 4000); return; }
     if (a === 'terminar') finGuardia(); else { E = Deposito.vacio(); guardar(); vHistorial(); avisar('Avance borrado.'); }
@@ -404,15 +408,18 @@ main.addEventListener('submit', (ev) => {
   if (modo === 'prog') { cerrarProg(); return; }
   Motor.cerrarEnGuardia(E.guardia, alerta, r); guardar();
   if (E.guardia.fin) { finGuardia(); return; }
-  avisar('Ticket cerrado. La corrección llega al final de la guardia.'); abrirEnGuardia(null); scrollTo(0, 0);
+  avisar('Ticket cerrado. La corrección llega al final de la guardia.'); abrirEnGuardia(null); scrollTo(0, 0); anunciar();
 });
 // Un Map no hereda nombres: un enlace como #constructor cae en el inicio.
 const VISTAS = new Map([['panel', vPanel], ['progresivo', vProgresivo], ['guardia', vConfig], ['turno', vTurno], ['informe', vInforme], ['manual', vManual], ['historial', vHistorial]]);
+/** Cada pantalla lleva su nombre en la pestaña. */
+function titular() { document.title = $('.portada') ? 'Iniciativa Athena ActiveShield' : `${location.hash === '#turno' ? 'Guardia en curso' : $('h1', main)?.textContent ?? 'Simulador'} | Athena ActiveShield`; }
 function ruta() {
   const h = location.hash.slice(1); actual = null;
   if (h.startsWith('caso-')) vCaso(h.slice(5)); else if (h.startsWith('ambito-')) vProgresivo(h.slice(7));
   else if (h === 'como') vInicio(h); else (VISTAS.get(h) ?? vInicio)();
   document.body.dataset.zona = $('.portada') ? 'inicio' : 'simulador';
+  titular();
   const sec = h.startsWith('caso-') || h.startsWith('ambito-') ? 'progresivo' : h === 'turno' || h === 'informe' ? 'guardia' : h;
   for (const a of document.querySelectorAll('nav a')) a.hash === '#' + sec ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current');
   if (!h.startsWith('ambito-') && h !== 'como') scrollTo(0, 0);
@@ -425,7 +432,12 @@ addEventListener('storage', (ev) => {
   else { const propia = E.guardia; E = Deposito.combinar(E, otra); E.guardia = vista === 'turno' ? propia : otra.guardia; if (otra.copia.cuando > E.copia.cuando) E.copia = otra.copia; }
   if (['panel', 'progresivo', 'historial'].includes(vista)) VISTAS.get(vista)();
 });
-addEventListener('hashchange', () => { if (location.hash === '#principal') { main.focus(); return; } ruta(); });
+/** Al cambiar de pantalla, el foco pasa al título para que los lectores de pantalla la anuncien. */
+function anunciar() {
+  if (location.hash === '#como') return; // esa sección ya recibe el foco
+  const t = $('h1', main); if (t) { t.tabIndex = -1; t.focus({ preventScroll: true }); }
+}
+addEventListener('hashchange', () => { if (location.hash === '#principal') { main.focus(); return; } ruta(); anunciar(); });
 
 /* ---------- Tema y luz de los botones ---------- */
 const raiz = document.documentElement;

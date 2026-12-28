@@ -70,6 +70,19 @@ test('marcar todos los registros no suma evidencia', () => {
   const al = Motor.instanciar(CASOS[0], 'x');
   assert.equal(Motor.corregir(al, { ...perfecta(al), ev: al.registros.map((l) => l.n) }).puntos.evidencia, 0);
 });
+test('cerrar una amenaza real nunca aprueba, aunque el resto esté bien', () => {
+  for (const c of CASOS.filter((x) => x.accion !== 'cerrar')) {
+    const al = Motor.instanciar(c, 'x'), res = Motor.corregir(al, { ...perfecta(al), accion: 'cerrar' });
+    assert.ok(res.amenazaPerdida && !res.apto && res.nota === Motor.APTO - 1, c.id);
+  }
+});
+test('no se aprueba sin evidencia ni marcando todo', () => {
+  for (const c of CASOS) {
+    const al = Motor.instanciar(c, 'x'), clave = al.registros.find((l) => l.clave).n;
+    for (const ev of [[], al.registros.map((l) => l.n)]) if (ev.length === 0 || al.registros.filter((l) => !l.clave).length > 2) assert.ok(!Motor.corregir(al, { ...perfecta(al), ev }).apto, c.id);
+    const una = Motor.corregir(al, { ...perfecta(al), ev: [clave] }); assert.ok(una.apto && !una.tope, c.id);
+  }
+});
 test('las pistas restan solo en el nivel 2', () => {
   const nota = (n) => { const al = Motor.instanciar(CASOS.find((c) => c.nivel === n), 'x'); return Motor.corregir(al, { ...perfecta(al), pistas: 2 }).nota; };
   assert.equal(nota(1), 100); assert.equal(nota(2), 90);

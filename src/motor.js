@@ -174,9 +174,11 @@ const Motor = (() => {
       parte: (largo ? PESOS.parte / 2 : 0) + (cita ? PESOS.parte / 2 : 0)
     };
     const descuento = al.nivel === 2 ? (resp.pistas || 0) * COSTO_PISTA : 0;
-    const nota = Math.max(0, Object.values(puntos).reduce((s, n) => s + n, 0) - descuento);
-    return { nota, puntos, descuento, campos, marco, evidencia: { claves: claves.length, buenas, sobran }, parte: { largo, cita }, apto: nota >= APTO,
-      amenazaPerdida: al.accion !== 'cerrar' && resp.accion === 'cerrar' };
+    const suma = Math.max(0, Object.values(puntos).reduce((s, n) => s + n, 0) - descuento);
+    // Dos condiciones para aprobar, sin importar el resto: no cerrar una amenaza real y haber encontrado evidencia.
+    const amenazaPerdida = al.accion !== 'cerrar' && resp.accion === 'cerrar', sinEvidencia = puntos.evidencia === 0;
+    const nota = amenazaPerdida || sinEvidencia ? Math.min(suma, APTO - 1) : suma;
+    return { nota, puntos, descuento, tope: nota < suma, sinEvidencia, campos, marco, evidencia: { claves: claves.length, buenas, sobran }, parte: { largo, cita }, apto: nota >= APTO, amenazaPerdida };
   }
 
   /* ---------- Modo progresivo: cada ámbito abre su nivel siguiente al aprobar el anterior ---------- */
