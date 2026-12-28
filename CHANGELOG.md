@@ -2,14 +2,14 @@
 
 Resumen por versión. Las fechas corresponden a la hora de Argentina.
 
-## 0.10.0 (sin publicar)
+## 0.10.0 (28/12/2026)
 
 - Nota: ya no se aprueba si se cierra una amenaza real o si no se marca evidencia. La nota queda en 69 como máximo y la corrección explica el motivo. Lo aprobado antes se conserva.
 - Accesibilidad: cada pantalla tiene su título en la pestaña y los lectores de pantalla la anuncian al entrar.
 - Aviso cuando el navegador tiene JavaScript desactivado.
 - El historial aclara cuántos tickets muestra. El parte pide no escribir datos reales.
 
-## 0.9.1 (sin publicar)
+## 0.9.1 (28/12/2026)
 
 - Vista previa al compartir el enlace en WhatsApp y redes: título, descripción e imagen de portada.
 
