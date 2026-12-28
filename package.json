@@ -1,6 +1,6 @@
 {
   "name": "athena-activeshield",
-  "version": "0.9.0",
+  "version": "0.9.1",
   "description": "Simulador de analista SOC nivel 1 ambientado en el Poder Ejecutivo del Chubut, con modo progresivo y guardia en tiempo real.",
   "private": true,
   "type": "module",

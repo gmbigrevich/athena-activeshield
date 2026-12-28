@@ -51,5 +51,6 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   if (visor) { fs.writeFileSync(process.argv.at(-1), html); process.exit(); }
   fs.mkdirSync(ruta('dist/'), { recursive: true });
   fs.writeFileSync(ruta('dist/index.html'), html);
+  fs.copyFileSync(ruta('src/img/vista-previa.jpg'), ruta('dist/vista-previa.jpg')); // solo la usan WhatsApp y las redes
   console.log(`dist/index.html, ${Math.round(Buffer.byteLength(html) / 1024)} KB`);
 }

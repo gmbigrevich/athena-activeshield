@@ -2,6 +2,10 @@
 
 Resumen por versión. Las fechas corresponden a la hora de Argentina.
 
+## 0.9.1 (sin publicar)
+
+- Vista previa al compartir el enlace en WhatsApp y redes: título, descripción e imagen de portada.
+
 ## 0.9.0 (28/12/2026)
 
 - Manual: sección sobre las ventajas y desventajas de no contar con un equipo oficial de respuesta a incidentes, con las etapas de un playbook, el cuidado según el tipo de dato y los estándares de referencia.

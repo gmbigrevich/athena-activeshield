@@ -21,6 +21,14 @@ test('la página no carga recursos externos ni lleva código o estilos dentro de
   assert.ok(!/<[a-z][^>]*\s(on[a-z]+|style)=/i.test(app + leer('src/index.html')));
   assert.ok(!/\beval\(|new Function|document\.write|insertAdjacentHTML|outerHTML|\bfetch\(|XMLHttpRequest/.test(app));
 });
+test('la vista previa al compartir cumple lo que pide WhatsApp', () => {
+  const cabeza = html.slice(0, html.indexOf('</head>')), og = (p) => cabeza.match(new RegExp(`<meta property="og:${p}" content="([^"]+)">`))?.[1];
+  const sitio = 'https://gmbigrevich.github.io/athena-activeshield/', foto = fs.readFileSync(new URL('../src/img/vista-previa.jpg', import.meta.url));
+  assert.ok(Buffer.byteLength(cabeza) < 300e3, 'el encabezado entra en los primeros 300 KB');
+  assert.ok(og('title') && og('description').length <= 80); assert.equal(og('url'), sitio); assert.equal(og('image'), `${sitio}vista-previa.jpg`);
+  assert.ok(foto.length < 600e3); assert.equal(foto.readUInt16BE(0), 0xffd8, 'es un JPEG');
+  assert.match(og('description'), /no es un sitio oficial/);
+});
 test('el HTML se escribe en un solo lugar', () => assert.equal(app.match(/innerHTML/g).length, 1));
 test('los enlaces externos usan https y no exponen la página de origen', () => {
   for (const [enlace] of app.matchAll(/<a [^>]*href="http[^>]*>/g)) assert.match(enlace, /href="https:.*rel="noopener noreferrer"/);
