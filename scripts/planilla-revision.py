@@ -13,7 +13,7 @@ assert len(datos) == 96
 
 VER = {'vp': 'Verdadero positivo', 'fp': 'Falso positivo', 'benigno': 'Benigno'}
 ACC = {'cerrar': 'Cerrar', 'escalar': 'Escalar a N2', 'contener': 'Contener'}
-REP = {'no': 'A nadie', 'organismo': 'Referente del organismo', 'provincia': 'Referente y Agencia de TI', None: 'Opinable, no puntúa'}
+REP = {'no': 'Sin incidente: registro mensual', 'organismo': 'Un organismo: se reporta a la ATI', 'provincia': 'Varios organismos: se reporta a la ATI', None: 'Opinable, no puntúa'}
 DP = {True: 'Sí', False: 'No', None: 'Opinable, no puntúa'}
 SEV = {'critica': 'Crítica', 'alta': 'Alta', 'media': 'Media', 'baja': 'Baja'}
 # Decisiones de criterio que un revisor con experiencia podría resolver de otra manera.
@@ -43,7 +43,7 @@ AZUL, CELESTE = PatternFill('solid', fgColor='DCEBF8'), PatternFill('solid', fgC
 ajuste = Alignment(wrap_text=True, vertical='top')
 wb = Workbook(); r = wb.active; r.title = 'Resumen'; w = wb.create_sheet('Casos')
 
-COL = [('ID', 9), ('Caso', 30), ('Revisor', 14), ('Estado', 16), ('Observaciones', 38), ('Punto a discutir', 32), ('Veredicto', 18), ('Acción', 14), ('A quién avisar', 22),
+COL = [('ID', 9), ('Caso', 30), ('Revisor', 14), ('Estado', 16), ('Observaciones', 38), ('Punto a discutir', 32), ('Veredicto', 18), ('Acción', 14), ('Alcance y reporte', 26),
        ('Datos personales', 16), ('Técnica ATT&CK', 26), ('Datos clave', 32), ('Registros del caso (» = evidencia clave)', 66), ('Fundamento', 54), ('Qué informa la alerta', 36),
        ('Organismo', 32), ('Área', 24), ('Nivel', 8), ('Severidad', 11)]
 w.append([c for c, _ in COL])
@@ -78,7 +78,7 @@ pasos = ['1. En Casos, filtrá la columna Revisor por tu nombre.',
          f'5. Empezá por los {len(DISCUTIR)} casos con texto en «Punto a discutir»: son los más opinables.']
 notas = ['Los datos (cuentas, IP, trámites) son un ejemplo: en el simulador cambian en cada intento.',
          'En el simulador se suma actividad normal como distracción; acá solo están los registros propios de cada caso.',
-         'La Agencia de TI es la Agencia de Tecnologías de la Información: una propuesta de Grupo Athena que hoy no existe.',
+         'La ATI es la Agencia de Tecnologías de la Información: una propuesta de Grupo Athena que hoy no existe.',
          'Los organismos son reales; los incidentes y las personas son inventados.']
 for k, t in enumerate(pasos): r.cell(11 + k, 1, t)
 r['A17'] = 'Para tener en cuenta'; r['A17'].font = Font(bold=True)

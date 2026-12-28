@@ -37,7 +37,7 @@ CASOS.push(
       { id: 'ip', label: 'IP del atacante', ok: ['{ATQ}'] }
     ],
     pistas: ['Mirá qué subieron poco antes y con qué extensión.', 'Revisá en el inventario si el servidor puede aislarse.'],
-    explica: 'Subieron {F} haciéndolo pasar por una imagen y lo usan como consola remota: es una web shell. Ya leyeron {N} partidas. El servidor tiene réplica, así que se aísla sin cortar el trámite. Comparte datos con otros organismos, y por eso el aviso es provincial.'
+    explica: 'Subieron {F} haciéndolo pasar por una imagen y lo usan como consola remota: es una web shell. Ya leyeron {N} partidas. El servidor tiene réplica, así que se aísla sin cortar el trámite. Comparte datos con otros organismos: hay que contener en cada uno y reportarlo a la ATI con ese alcance.'
   },
   {
     id: 'GOB-3', ambito: 'gobierno', nivel: 3, dep: 'Registro Civil, oficina móvil', sev: 'alta', fuente: 'Identidad',

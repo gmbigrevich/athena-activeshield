@@ -46,6 +46,6 @@ CASOS.push(
     ],
     veredicto: 'vp', accion: 'contener', dp: true, rep: 'provincia', mitre: ['T1528', 'T1566.002'],
     campos: [{ id: 'app', label: 'Aplicación maliciosa', ok: ['{APP}'] }, { id: 'ip', label: 'IP desde la que descarga', ok: ['{ATQ}'] }],
-    pistas: [], explica: 'No robaron la contraseña: la persona le dio permiso a «{APP}», y por eso cambiar la clave no la expulsa. Se revoca la autorización. Como la misma aplicación entró en otros dos organismos, el aviso es provincial.'
+    pistas: [], explica: 'No robaron la contraseña: la persona le dio permiso a «{APP}», y por eso cambiar la clave no la expulsa. Se revoca la autorización. Como la misma aplicación entró en otros dos organismos, se contiene en cada uno y se reporta a la ATI con ese alcance.'
   }
 );

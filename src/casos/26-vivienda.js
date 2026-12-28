@@ -18,7 +18,7 @@ CASOS.push(
       { id: 'archivo', label: 'Ejecutable del pendrive', ok: ['{F}'] }
     ],
     pistas: ['Mirá desde qué letra de unidad se ejecutó.', 'Comprobá si el programa quedó solo en ese equipo.'],
-    explica: '{F} se ejecutó desde el pendrive, se copia por la red y se comunica con {ATQ}. Es un puesto administrativo sin conexión a la red industrial, así que el nivel 1 puede aislarlo. Avisar al referente corresponde aunque no haya datos personales: son dos preguntas distintas.'
+    explica: '{F} se ejecutó desde el pendrive, se copia por la red y se comunica con {ATQ}. Es un puesto administrativo sin conexión a la red industrial, así que el nivel 1 puede aislarlo. Reportar a la ATI corresponde aunque no haya datos personales: son dos preguntas distintas.'
   },
   {
     id: 'IPV-2', ambito: 'vivienda', nivel: 2, dep: 'Adjudicación de viviendas', sev: 'alta', fuente: 'Auditoría',

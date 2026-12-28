@@ -2,6 +2,16 @@
 
 Resumen por versión. Las fechas corresponden a la hora de Argentina.
 
+## 0.12.0 (sin publicar)
+
+- Reporte de incidentes: todos los organismos responden a la Agencia de Tecnologías de la Información (ATI), que es una propuesta. El alcance indica si el incidente se contiene en un organismo o en varios. Los falsos positivos y la actividad autorizada van a un registro mensual.
+- Manual: parámetros para definir el alcance y referencias de ISO, la Unión Europea, España, Estados Unidos, Chile y Argentina.
+- Tickets, corrección y once explicaciones de casos adaptados al criterio nuevo. Las respuestas correctas no cambian.
+- Inicio: qué es el programa, a quién va dirigido y por qué se hizo. Pie: licencia del código, del logotipo y de las tipografías.
+- «Ver cómo se juega» lleva al comienzo de la sección también en el celular.
+
+La 0.11.0 se preparó y se descartó.
+
 ## 0.10.0 (28/12/2026)
 
 - Nota: ya no se aprueba si se cierra una amenaza real o si no se marca evidencia. La nota queda en 69 como máximo y la corrección explica el motivo. Lo aprobado antes se conserva.

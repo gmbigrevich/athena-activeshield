@@ -47,6 +47,6 @@ CASOS.push(
     ],
     veredicto: 'vp', accion: 'escalar', dp: null, rep: 'provincia', mitre: ['T1656', 'T1583.001'],
     campos: [{ id: 'documento', label: 'Documento falso', ok: ['{DOC}'] }, { id: 'dominio', label: 'Sitio de verificación falso', ok: ['{DOM}'] }],
-    pistas: [], explica: 'Falsificaron el documento y también la página que lo «valida». Los sistemas propios están bien, pero hay organismos tomando decisiones con papeles falsos. Se escala con aviso provincial para que todos verifiquen solo en el sitio oficial.'
+    pistas: [], explica: 'Falsificaron el documento y también la página que lo «valida». Los sistemas propios están bien, pero hay organismos tomando decisiones con papeles falsos. Se escala y se reporta a la ATI, para que todos verifiquen solo en el sitio oficial.'
   }
 );

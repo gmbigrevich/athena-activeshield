@@ -161,7 +161,7 @@ const Motor = (() => {
     const evOk = buenas >= Math.ceil(claves.length / 2) && sobran <= 2;
     const marco = [];
     if (al.dp !== null) marco.push({ label: 'Datos personales afectados', valor: resp.dp, esperado: al.dp, ok: resp.dp === al.dp });
-    if (al.rep !== null) marco.push({ label: 'A quién avisar', valor: resp.rep, esperado: al.rep, ok: resp.rep === al.rep });
+    if (al.rep !== null) marco.push({ label: 'Alcance y reporte', valor: resp.rep, esperado: al.rep, ok: resp.rep === al.rep });
     const t = norm(resp.parte), largo = String(resp.parte ?? '').trim().length >= PARTE_MIN;
     const cita = al.campos.some((c) => c.ok.some((o) => t.includes(norm(o))));
     const prop = (l) => (l.length ? l.filter((x) => x.ok).length / l.length : 1);

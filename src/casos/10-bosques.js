@@ -46,6 +46,6 @@ CASOS.push(
     ],
     veredicto: 'vp', accion: 'escalar', dp: false, rep: 'provincia', mitre: ['T1021.002'],
     campos: [{ id: 'archivo', label: 'Archivo que se propaga', ok: ['{F}'] }, { id: 'origen', label: 'Equipo desde el que llegó', ok: ['{ATQ}'] }],
-    pistas: [], explica: 'El servidor está comprometido, pero hay brigadas en el fuego que dependen de él. Se escala por teléfono para que N2 y el jefe de operaciones pasen a un medio alternativo antes de aislar. Como {F} ya está en otros organismos, el aviso es provincial.'
+    pistas: [], explica: 'El servidor está comprometido, pero hay brigadas en el fuego que dependen de él. Se escala por teléfono para que N2 y el jefe de operaciones pasen a un medio alternativo antes de aislar. Como {F} ya está en otros organismos, hay efecto dominó: se contiene en cada uno y se reporta a la ATI.'
   }
 );

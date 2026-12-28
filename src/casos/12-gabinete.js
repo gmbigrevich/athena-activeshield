@@ -48,6 +48,6 @@ CASOS.push(
     ],
     veredicto: 'vp', accion: 'escalar', dp: false, rep: 'provincia', mitre: ['T1656'],
     campos: [{ id: 'dominio', label: 'Dominio que recibió el documento', ok: ['{DOM}'] }, { id: 'documento', label: 'Documento enviado', ok: ['{DOC}'] }],
-    pistas: [], explica: 'Clonaron o imitaron la voz de una autoridad para sacar {DOC}. No hay cuenta ni equipo que aislar, y ya lo leyeron. Se escala para que la conducción valore el impacto y se avise a los demás organismos contactados. Quien reporta a tiempo ayuda: no se lo sanciona en el ticket.'
+    pistas: [], explica: 'Clonaron o imitaron la voz de una autoridad para sacar {DOC}. No hay cuenta ni equipo que aislar, y ya lo leyeron. Se escala para que la conducción valore el impacto y se reporta a la ATI, porque hubo otros organismos contactados. Quien reporta a tiempo ayuda: no se lo sanciona en el ticket.'
   }
 );

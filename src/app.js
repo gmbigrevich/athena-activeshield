@@ -4,12 +4,12 @@ const $ = (s, n = document) => n.querySelector(s);
 const esc = (valor) => (valor ?? '').toString().replace(/[<>&"']/g, (signo) => `&#${signo.charCodeAt(0)};`);
 const VER = { vp: 'Verdadero positivo', fp: 'Falso positivo', benigno: 'Benigno' };
 const ACC = { cerrar: 'Cerrar', escalar: 'Escalar a N2', contener: 'Contener' };
-// Coordina la respuesta cuando el incidente excede a un organismo. Es una propuesta de Grupo Athena: hoy no existe.
-const AGENCIA = 'Agencia de Tecnologías de la Información';
-const REP = { no: 'A nadie', organismo: 'Referente del organismo', provincia: 'Referente y Agencia de TI' };
+// Todos los organismos le reportan. Es una propuesta de Grupo Athena: hoy no existe.
+const AGENCIA = 'Agencia de Tecnologías de la Información (ATI)';
+const REP = { no: 'Sin incidente: va al registro mensual', organismo: 'Un organismo: se reporta a la ATI', provincia: 'Varios organismos: se reporta a la ATI' };
 const SEV = { critica: 'Crítica', alta: 'Alta', media: 'Media', baja: 'Baja' };
 const RIT = { tranquilo: 'Tranquilo', normal: 'Normal', exigente: 'Exigente' };
-const CRIT = { veredicto: 'Veredicto', accion: 'Acción', datos: 'Datos clave y técnica', evidencia: 'Evidencia marcada', marco: 'Datos personales y avisos', parte: 'Parte del incidente' };
+const CRIT = { veredicto: 'Veredicto', accion: 'Acción', datos: 'Datos clave y técnica', evidencia: 'Evidencia marcada', marco: 'Datos personales y reporte', parte: 'Parte del incidente' };
 const mmss = (s) => (s == null ? 'sin datos' : `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`);
 
 /* ---------- Estado: vive en este navegador ---------- */
@@ -61,9 +61,11 @@ const estaAprobado = (c) => (E.prog[c.id]?.mejor ?? 0) >= Motor.APTO;
 const PASOS = [
   ['Leé la alerta', 'Llega con un organismo, una severidad y la herramienta que la detectó.'],
   ['Buscá la evidencia', 'Los registros mezclan el incidente con actividad normal. Marcás las líneas que lo prueban.'],
-  ['Decidí', 'Cerrar, escalar a N2 o contener. También definís a quién corresponde avisar.'],
+  ['Decidí', 'Cerrar, escalar a N2 o contener. También definís el alcance y cómo se reporta.'],
   ['Recibí la corrección', 'Cada criterio tiene su puntaje y su explicación. Se aprueba con 70 puntos, si marcaste evidencia y no cerraste una amenaza real.']
 ];
+/** Lleva la vista y el foco al comienzo de una sección. */
+function irA(id) { const n = id && document.getElementById(id); if (n) { n.focus({ preventScroll: true }); n.scrollIntoView(); } }
 /** Página de presentación. Todo lo que es practicar queda detrás de «Entrar al simulador». */
 function vInicio(foco) {
   const hechos = CASOS.filter(estaAprobado).length;
@@ -75,6 +77,10 @@ function vInicio(foco) {
     ${hechos ? `<p class="suave">Completaste ${hechos} de ${CASOS.length} casos del escudo.</p>` : ''}
   </div>${escudo()}</div></div>
   <div class="ancho presentacion">
+    <section><h2>Un entorno seguro para practicar</h2><p>Athena ActiveShield es un simulador educativo de un centro de operaciones de seguridad (SOC). Recibís alertas, revisás registros y decidís cómo responder, igual que un analista de nivel 1.</p><div class="modos">
+      <div class="modo"><h3>A quién va dirigido</h3><ul><li>Analistas SOC de nivel 1.</li><li>Técnicos informáticos orientados a la ciberseguridad defensiva.</li><li>Estudiantes de seguridad informática.</li><li>Personas interesadas en la temática.</li></ul></div>
+      <div class="modo"><h3>Por qué se hizo</h3><p>Para que puedas practicar y equivocarte sin comprometer a personas ni datos reales. Los incidentes, las cuentas y los sistemas son inventados.</p></div>
+    </div></section>
     <section id="como" tabindex="-1"><h2>Así se trabaja un caso</h2><ol class="pasos">${PASOS.map(([t, d]) => `<li><h3>${t}</h3><p>${d}</p></li>`).join('')}</ol></section>
     <section><h2>Dos maneras de practicar</h2><div class="modos">
       <div class="modo"><h3>Dificultad progresiva</h3><p>Sin reloj. Elegís un organismo y avanzás del nivel 1 al 3. Las pistas son gratis al principio, después restan puntos y en el último nivel no hay.</p><a class="boton" href="#progresivo">Elegir un organismo</a></div>
@@ -82,7 +88,7 @@ function vInicio(foco) {
     </div></section>
     <section><h2>${AMBITOS.length} organismos, ${CASOS.length} casos</h2><dl class="organismos">${Object.entries(GRUPOS).map(([g, nombre]) => `<div><dt>${nombre}</dt><dd>${AMBITOS.filter((a) => a.grupo === g).map((a) => a.corto).join(', ')}</dd></div>`).join('')}</dl></section>
   </div>`);
-  if (foco) document.getElementById(foco)?.focus();
+  irA(foco);
 }
 
 /* ---------- Copia del avance ---------- */
@@ -177,7 +183,7 @@ function mesa(al, r, modo) {
     <fieldset><legend>Datos clave</legend>${al.campos.map((c) => `<label class="campo"><span>${esc(c.label)}</span><input id="c-${c.id}" data-campo="${c.id}" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="120" value="${esc(r.campos[c.id])}"></label>`).join('')}
     <label class="campo"><span>Técnica MITRE ATT&amp;CK</span><select id="mitre"><option value="">Elegir…</option>${Object.entries(TECNICAS).map(([k, t]) => `<option value="${k}" ${r.mitre === k ? 'selected' : ''}>${k === 'NA' ? t : `${k} ${t}`}</option>`).join('')}</select></label></fieldset>
     <fieldset><legend>¿Hay datos personales afectados?</legend>${opciones('dp', { true: 'Sí', false: 'No' }, r.dp, 'dos')}</fieldset>
-    <fieldset><legend>¿A quién corresponde avisar?</legend>${opciones('rep', REP, r.rep)}</fieldset>
+    <fieldset><legend>¿Qué alcance tiene y cómo se reporta?</legend>${opciones('rep', REP, r.rep, 'una')}</fieldset>
     <label class="campo"><span>Parte del incidente</span><textarea id="parte" maxlength="2000" placeholder="Qué pasó, a quién afecta, qué evidencia lo prueba y qué hiciste." aria-describedby="cuidado">${esc(r.parte)}</textarea></label>
     <p class="suave" id="cuidado">No escribas datos reales de personas ni de organismos: usá solo los del caso.</p>
     <button class="lleno" type="submit">Cerrar ticket</button><a href="#manual">Consultar criterios</a></form></div>`;
@@ -206,7 +212,7 @@ function correccion(al, r, res) {
   const tec = (k) => (k === 'NA' ? TECNICAS.NA : TECNICAS[k] ? `${k} ${TECNICAS[k]}` : k);
   const filas = [['Veredicto', VER[r.veredicto], VER[al.veredicto], r.veredicto === al.veredicto], ['Acción', ACC[r.accion], ACC[al.accion], r.accion === al.accion],
     ...res.campos.map((c) => [c.label, tec(c.valor), tec(c.esperado), c.ok]), ...res.marco.map((m) => [m.label, valor(m), esp(m), m.ok])];
-  const opinables = [al.dp === null && 'los datos personales', al.rep === null && 'a quién avisar'].filter(Boolean);
+  const opinables = [al.dp === null && 'los datos personales', al.rep === null && 'el alcance y el reporte'].filter(Boolean);
   const motivos = [res.amenazaPerdida && 'cerraste una amenaza real que había que atender', res.sinEvidencia && (res.evidencia.sobran > 2 ? 'marcaste demasiadas líneas que no prueban el caso' : 'no marcaste ninguna línea que pruebe el caso')].filter(Boolean);
   return `<div class="pila">${motivos.length ? `<p class="pista"><strong>Así no se puede aprobar:</strong> ${motivos.join(' y ')}.${res.tope ? ` Por eso la nota queda en ${res.nota}.` : ''}</p>` : ''}<p>${esc(al.explica)}</p>
     <div class="scroll"><table><thead><tr><th>Punto</th><th>Tu respuesta</th><th>Esperado</th><th>Resultado</th></tr></thead><tbody>${filas.map(([a, b, c, ok]) => `<tr><td>${esc(a)}</td><td>${esc(b || 'Sin responder')}</td><td>${esc(c)}</td><td>${si(ok)}</td></tr>`).join('')}</tbody></table></div>
@@ -291,7 +297,7 @@ function tic() {
   if (enMesa) cambios.length ? pintarCola() : pintarReloj();
 }
 function textoInforme(g, i) {
-  return `# Informe de guardia, Athena ActiveShield (Grupo Athena)\n\n- Ritmo: ${RIT[g.ritmo]}\n- Autoridad de respuesta: ${AGENCIA} (propuesta)\n- Nota: ${i.nota}/100\n- Alertas cerradas: ${i.cerradas} de ${i.total} (${i.perdidas} sin atender)\n- Dentro del plazo: ${i.cumplimiento} %\n- Tiempo medio hasta abrir: ${mmss(i.mtta)}\n- Tiempo medio de resolución: ${mmss(i.mttr)}\n- Precisión del veredicto: ${i.precision} %\n- Amenazas reales cerradas por error: ${i.amenazasCerradas}\n\n` +
+  return `# Informe de guardia, Athena ActiveShield (Grupo Athena)\n\n- Ritmo: ${RIT[g.ritmo]}\n- Se reporta a: ${AGENCIA}, propuesta\n- Nota: ${i.nota}/100\n- Alertas cerradas: ${i.cerradas} de ${i.total} (${i.perdidas} sin atender)\n- Dentro del plazo: ${i.cumplimiento} %\n- Tiempo medio hasta abrir: ${mmss(i.mtta)}\n- Tiempo medio de resolución: ${mmss(i.mttr)}\n- Precisión del veredicto: ${i.precision} %\n- Amenazas reales cerradas por error: ${i.amenazasCerradas}\n\n` +
     g.alertas.map((a) => { const c = casoDe(a.id); return `## ${a.id} ${c.titulo}\n` + (a.estado === 'cerrada' ? `Veredicto: ${VER[a.resp.veredicto]}. Acción: ${ACC[a.resp.accion]}. Nota: ${a.nota}. Resolución: ${mmss(a.cierre - a.llega)}.\n\n${a.resp.parte || '(sin parte)'}` : 'Sin atender.'); }).join('\n\n') + '\n';
 }
 function vInforme() {
@@ -309,7 +315,23 @@ function vManual() {
   <h1>Manual de guardia</h1>
   <section><h2>¿Qué es?</h2><ul><li><strong>Verdadero positivo:</strong> hubo actividad maliciosa, no autorizada o una exposición real, aunque haya sido bloqueada o por error.</li><li><strong>Falso positivo:</strong> la regla se equivocó; lo que dice que pasó no pasó.</li><li><strong>Benigno:</strong> pasó de verdad, pero estaba autorizado y la autorización cubre a la persona, el equipo y el horario.</li></ul></section>
   <section><h2>¿Qué hacés?</h2><ul><li><strong>Cerrar:</strong> falso positivo, benigno, o ataque bloqueado sin efecto.</li><li><strong>Contener:</strong> compromiso activo en una cuenta o un equipo que el nivel 1 puede aislar.</li><li><strong>Escalar:</strong> cuando puede haber una persona del organismo involucrada; hay equipos clínicos, industriales o cuentas críticas; hay dinero por salir; o la medida depende de otra área.</li></ul></section>
-  <section><h2>¿A quién corresponde avisar?</h2><p>Lo decide el alcance del incidente. Si excede a un organismo, coordina la respuesta la ${AGENCIA} (Agencia de TI).</p><p>La Agencia es una propuesta de Grupo Athena: un ente autárquico provincial dedicado a responder ante incidentes. <strong>Hoy no existe.</strong></p><div class="scroll"><table><thead><tr><th>Situación</th><th>Respuesta</th></tr></thead><tbody><tr><td>Incidente con efecto en un solo organismo</td><td>${REP.organismo}</td></tr><tr><td>Incidente que toca un sistema común o a más de un organismo</td><td>${REP.provincia}</td></tr><tr><td>Falso positivo o actividad autorizada</td><td>${REP.no}</td></tr></tbody></table></div><p>Es un criterio didáctico del simulador, no un procedimiento oficial de la Provincia. No encontramos una norma provincial pública que fije destinatarios o plazos para avisar incidentes; si trabajás en un organismo, seguí su procedimiento interno.</p></section>
+  <section id="reporte"><h2>¿Qué alcance tiene y cómo se reporta?</h2>
+  <p>En este modelo, todos los organismos responden a la ${AGENCIA}, un ente autárquico provincial propuesto por Grupo Athena. <strong>Hoy no existe.</strong> Todo incidente se le reporta. El alcance indica cuánto escaló y dónde hay que contenerlo.</p>
+  <ul><li><strong>Efecto en un solo organismo:</strong> se contiene en ese organismo y se reporta a la ATI.</li>
+  <li><strong>Efecto dominó o escalado a varios organismos:</strong> se intenta contener en cada organismo y se reporta a la ATI. También cuenta si toca un sistema que comparten.</li>
+  <li><strong>Falso positivo o actividad autorizada:</strong> no se reporta como incidente. Se guarda en la documentación que cada organismo presenta a la ATI todos los meses.</li></ul>
+  <p>Que el incidente escale a otros organismos no es lo mismo que «Escalar a N2». Lo segundo es pasar el caso a un analista con más permisos: si el nivel 1 no puede contener, escala a N2 y el incidente se reporta igual. Un ataque bloqueado sin efecto va al registro mensual en esta propuesta, pero ese punto no suma ni resta.</p>
+  <h3>Con qué parámetros se definiría el alcance</h3><p>Los fijaría el Poder Ejecutivo provincial, a partir de estándares reconocidos. Estos son los que más se repiten:</p>
+  <ul><li><strong>Extensión:</strong> cuántos organismos, sistemas y personas alcanza.</li><li><strong>Servicio:</strong> qué se interrumpe, por cuánto tiempo y si es esencial.</li><li><strong>Información:</strong> si se expusieron o alteraron datos personales, sensibles o confidenciales.</li><li><strong>Recuperación:</strong> cuánto tiempo y qué recursos hacen falta para volver a operar.</li></ul>
+  <h3>Qué hacen en América y Europa</h3><ul>
+  <li><strong>Internacional:</strong> <a href="https://www.iso.org/standard/78973.html" rel="noopener noreferrer">ISO/IEC 27035-1:2023</a> ordena el proceso de gestión de incidentes. No fija plazos para reportar.</li>
+  <li><strong>Unión Europea:</strong> <a href="https://eur-lex.europa.eu/eli/dir/2022/2555/oj" rel="noopener noreferrer">Directiva NIS2</a>, artículo 23. Para incidentes significativos pide una alerta en 24 horas, una notificación en 72 horas y un informe final al mes de esa notificación.</li>
+  <li><strong>España:</strong> <a href="https://boe.es/boe/dias/2021/01/28/pdfs/BOE-A-2021-1192.pdf" rel="noopener noreferrer">Real Decreto 43/2021</a>. Clasifica por peligrosidad e impacto, de bajo a crítico. Desde el nivel alto, la primera notificación es inmediata.</li>
+  <li><strong>Estados Unidos:</strong> la <a href="https://www.cisa.gov/incident-notification-guidelines" rel="noopener noreferrer">guía de CISA</a> pide a las agencias civiles federales reportar en una hora desde que su equipo de seguridad identifica el incidente. Mide el impacto en el servicio, en la información y en la recuperación. <a href="https://csrc.nist.gov/pubs/sp/800/61/r3/final" rel="noopener noreferrer">NIST SP 800-61, revisión 3</a> orienta la respuesta.</li>
+  <li><strong>Chile:</strong> <a href="https://www.bcn.cl/leychile/navegar?idNorma=1202434" rel="noopener noreferrer">Ley 21.663</a>. Alerta en 3 horas, actualización en 72 horas e informe final en 15 días, con plazos más cortos en algunos casos.</li>
+  <li><strong>Argentina:</strong> la Administración Nacional reporta a CERT.ar en 48 horas (<a href="https://www.argentina.gob.ar/normativa/nacional/norma-353181/texto" rel="noopener noreferrer">Disposición 7/2021</a>). No alcanza a la Provincia.</li></ul>
+  <p>Esas normas obligan solo a quienes alcanza cada una. Acá sirven como referencia: los plazos para reportar a la ATI quedarían por definir.</p>
+  <p><strong>Es una propuesta didáctica, no un procedimiento oficial.</strong> No encontramos una norma provincial pública que fije destinatarios o plazos para avisar incidentes; si trabajás en un organismo, seguí su procedimiento interno.</p></section>
   <section id="equipo-oficial"><h2>¿Y si no hay un equipo oficial de respuesta?</h2>
   <p>Un equipo oficial de respuesta a incidentes tiene un mandato formal, autonomía para actuar y un registro único de lo que ocurre. Esta sección compara trabajar con y sin él. Describe un escenario general: no evalúa a ningún gobierno, organismo, empresa ni persona.</p>
   <div class="modos"><div class="modo"><h3>Ventajas de no tenerlo</h3><ul><li><strong>Menor costo inicial:</strong> no requiere presupuesto, personal ni guardias propias.</li><li><strong>Decisión cercana:</strong> responde quien conoce el sistema, sin esperar a un tercero.</li><li><strong>Flexibilidad:</strong> cada organización adapta sus procedimientos a su tamaño y actividad.</li><li><strong>Menos concentración:</strong> no hay un único lugar que reúna información delicada sobre fallas e incidentes.</li></ul></div>

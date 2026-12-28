@@ -45,6 +45,6 @@ CASOS.push(
     ],
     veredicto: 'vp', accion: 'escalar', dp: true, rep: 'provincia', mitre: ['T1656', 'T1583.001'],
     campos: [{ id: 'dominio', label: 'Sitio falso', ok: ['{DOM}'] }, { id: 'contacto', label: 'Contacto que usan', ok: ['{TEL}'] }],
-    pistas: [], explica: 'Los sistemas propios están intactos, pero estafan a vecinos usando la imagen de un canal común. No hay nada interno que aislar: se escala para pedir la baja de {DOM} y difundir una advertencia. Afecta a todos los organismos que atienden por ese canal.'
+    pistas: [], explica: 'Los sistemas propios están intactos, pero estafan a vecinos usando la imagen de un canal común. No hay nada interno que aislar: se escala para pedir la baja de {DOM} y difundir una advertencia. Afecta a todos los organismos que atienden por ese canal, y con ese alcance se reporta a la ATI.'
   }
 );

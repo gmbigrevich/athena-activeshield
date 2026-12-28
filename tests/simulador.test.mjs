@@ -23,13 +23,14 @@ test('los casos usan valores permitidos', () => {
     assert.equal(c.pistas.length, c.nivel === 3 ? 0 : 2, c.id);
   }
 });
-test('a quién avisar: todo incidente tiene destinatario y el aviso provincial se justifica en los registros', () => {
+test('reporte a la ATI: todo incidente tiene alcance, y el de varios organismos se justifica en los registros', () => {
   const otros = /todos los organismos|otros organismos|también en|también a|Comparte datos con/;
   for (const c of CASOS.filter((x) => x.veredicto === 'vp' && x.rep !== null)) {
     assert.ok(['organismo', 'provincia'].includes(c.rep), c.id);
     assert.equal(c.rep === 'provincia', c.logs.some((l) => l[3] && otros.test(l[2])), c.id);
   }
   assert.ok(CASOS.every((c) => c.dep));
+  assert.doesNotMatch(JSON.stringify(CASOS), /aviso (es )?provincial|Agencia de TI\b|avisa a su referente/, 'sin el criterio anterior');
 });
 test('ningún veredicto domina y las tres acciones están presentes', () => {
   const n = (k, v) => CASOS.filter((c) => c[k] === v).length;

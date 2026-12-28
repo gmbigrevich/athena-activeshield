@@ -56,6 +56,6 @@ CASOS.push(
       { id: 'equipo', label: 'Equipo desde donde se firmó', ok: ['{PC}'] },
       { id: 'cant', label: 'Documentos firmados', ok: ['{N}'] }
     ],
-    pistas: [], explica: 'Se usó el certificado de un director en licencia desde el equipo de otra persona y sin delegación. Hay una posible conducta interna y resoluciones cuya validez puede quedar en duda. Bloquear o contactar a alguien podría alterar la prueba: se preserva la evidencia y se escala. El servicio de firma es común, así que el aviso es provincial.'
+    pistas: [], explica: 'Se usó el certificado de un director en licencia desde el equipo de otra persona y sin delegación. Hay una posible conducta interna y resoluciones cuya validez puede quedar en duda. Bloquear o contactar a alguien podría alterar la prueba: se preserva la evidencia y se escala. El servicio de firma es común: el alcance es de varios organismos y así se reporta a la ATI.'
   }
 );

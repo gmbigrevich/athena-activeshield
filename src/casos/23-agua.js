@@ -46,6 +46,6 @@ CASOS.push(
     ],
     veredicto: 'vp', accion: 'escalar', dp: null, rep: 'provincia', mitre: ['T1490'],
     campos: [{ id: 'cuenta', label: 'Cuenta que desactivó las copias', ok: ['{ADM}'] }, { id: 'equipo', label: 'Equipo desde el que actuó', ok: ['{ATQ}'] }],
-    pistas: [], explica: 'Borrar las copias suele ser el paso previo a un ransomware. Todavía no cifraron nada, y eso da tiempo para actuar. El repositorio es compartido y lo maneja N2: se escala con urgencia y con aviso provincial.'
+    pistas: [], explica: 'Borrar las copias suele ser el paso previo a un ransomware. Todavía no cifraron nada, y eso da tiempo para actuar. El repositorio es compartido y lo maneja N2: se escala con urgencia y se reporta a la ATI con alcance en varios organismos.'
   }
 );

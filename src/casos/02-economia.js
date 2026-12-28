@@ -17,7 +17,7 @@ CASOS.push(
       { id: 'ip', label: 'IP desde donde entró el atacante', ok: ['{ATQ}'] }
     ],
     pistas: ['Después del formulario, revisá los inicios de sesión de esa misma persona.', 'Si alguien más está usando la cuenta, el playbook te autoriza a bloquearla.'],
-    explica: 'El agente entregó su clave y seis minutos después alguien entró desde {ATQ} y bajó mensajes con datos de contribuyentes. Se bloquea la cuenta y se cierran las sesiones. El efecto quedó dentro del organismo, así que se avisa a su referente informático.'
+    explica: 'El agente entregó su clave y seis minutos después alguien entró desde {ATQ} y bajó mensajes con datos de contribuyentes. Se bloquea la cuenta y se cierran las sesiones. El efecto quedó dentro del organismo: se contiene ahí y se reporta a la ATI.'
   },
   {
     id: 'ECO-2', ambito: 'economia', nivel: 2, dep: 'Recaudación', sev: 'media', fuente: 'WAF',
@@ -55,6 +55,6 @@ CASOS.push(
       { id: 'equipo', label: 'Equipo desde donde se usó la cuenta', ok: ['{PC}'] },
       { id: 'lote', label: 'Lote de pagos alterado', ok: ['{LOTE}'] }
     ],
-    pistas: [], explica: 'Una cuenta de servicio no inicia sesión interactiva desde un puesto de trabajo, y nadie autorizó cambiar {N} CBU. Es un compromiso, pero bloquear svc_liquida frena el pago de haberes: el inventario deja esa decisión en N2. Se escala con urgencia, indicando el lote {LOTE} para que lo retengan. Como paga a toda la administración, el aviso es provincial.'
+    pistas: [], explica: 'Una cuenta de servicio no inicia sesión interactiva desde un puesto de trabajo, y nadie autorizó cambiar {N} CBU. Es un compromiso, pero bloquear svc_liquida frena el pago de haberes: el inventario deja esa decisión en N2. Se escala con urgencia, indicando el lote {LOTE} para que lo retengan. Como paga a toda la administración, el alcance es de varios organismos y así se reporta a la ATI.'
   }
 );

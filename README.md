@@ -4,6 +4,8 @@
 
 ![Portada del simulador](docs/portada.png)
 
+Está dirigido a analistas SOC de nivel 1, técnicos orientados a la ciberseguridad defensiva, estudiantes y personas interesadas en la temática. Se hizo para practicar en un entorno seguro, sin comprometer personas ni datos reales.
+
 Sirve para practicar como analista SOC de nivel 1 en la administración pública argentina. Son 96 casos en 32 organismos del Poder Ejecutivo y los entes de la Provincia del Chubut. Funciona en un solo archivo HTML, sin servidor ni conexión.
 
 ## Modos
@@ -21,7 +23,7 @@ Ministerios de Desarrollo Humano, Economía, Educación, Gobierno, Hidrocarburos
 
 Los ministerios y secretarías siguen https://chubut.gob.ar/institucional (diciembre de 2026); el resto lo definió Grupo Athena. **No es un proyecto oficial del Gobierno del Chubut.** Los nombres de los organismos son reales; los incidentes, personas, sistemas y números son inventados. Los nombres de área de algunos casos son descriptivos y no siempre coinciden con una dependencia formal.
 
-En cada ticket se decide a quién avisar: al referente del organismo o también a la autoridad que coordina la respuesta provincial, según el alcance. Esa autoridad es la Agencia de Tecnologías de la Información, un ente autárquico propuesto por Grupo Athena que hoy no existe. Es un criterio didáctico, no un procedimiento oficial.
+En cada ticket se define el alcance y cómo se reporta. Todo incidente se reporta a la Agencia de Tecnologías de la Información (ATI): si afecta a un organismo, se contiene ahí; si escala a varios, en cada uno. Los falsos positivos y la actividad autorizada van a un registro mensual. La ATI es un ente autárquico propuesto por Grupo Athena que hoy no existe. Es un criterio didáctico, no un procedimiento oficial.
 
 ## Avance
 
@@ -59,7 +61,7 @@ docs/            imágenes de este documento
 
 Cada caso declara variables (`vars`) que cambian en cada intento: `'usr'`, `'pc'` e `'ip'` salen de listas comunes, y una lista propia elige uno de sus valores. Se usan entre llaves en los registros y las respuestas, por ejemplo `{USR}`. Un `1` al final de un registro lo marca como evidencia clave.
 
-`dp` (datos personales) y `rep` (a quién avisar: `no`, `organismo` o `provincia`) aceptan `null` cuando la respuesta es opinable: así no suman ni restan.
+`dp` (datos personales) y `rep` (alcance del reporte a la ATI: `no` si no hay incidente, `organismo` si afecta a uno, `provincia` si afecta a varios) aceptan `null` cuando la respuesta es opinable: así no suman ni restan.
 
 Las pruebas exigen un caso por organismo y nivel, que cada dato pedido figure en los registros y que solo se usen direcciones de documentación. Si agregás más casos por nivel, ajustá la primera prueba, y también el escudo y el desbloqueo, que esperan uno.
 
