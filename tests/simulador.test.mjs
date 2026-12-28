@@ -25,12 +25,19 @@ test('los casos usan valores permitidos', () => {
 });
 test('reporte a la ATI: todo incidente tiene alcance, y el de varios organismos se justifica en los registros', () => {
   const otros = /todos los organismos|otros organismos|también en|también a|Comparte datos con/;
-  for (const c of CASOS.filter((x) => x.veredicto === 'vp' && x.rep !== null)) {
+  for (const c of CASOS.filter((x) => x.veredicto === 'vp' && x.accion !== 'cerrar')) {
     assert.ok(['organismo', 'provincia'].includes(c.rep), c.id);
     assert.equal(c.rep === 'provincia', c.logs.some((l) => l[3] && otros.test(l[2])), c.id);
   }
   assert.ok(CASOS.every((c) => c.dep));
   assert.doesNotMatch(JSON.stringify(CASOS), /aviso (es )?provincial|Agencia de TI\b|avisa a su referente/, 'sin el criterio anterior');
+});
+test('un ataque bloqueado sin efecto va al registro mensual: acertar no agrega puntos y equivocarse resta 5', () => {
+  const l = CASOS.filter((c) => c.veredicto === 'vp' && c.accion === 'cerrar'); assert.equal(l.length, 5);
+  for (const c of l) {
+    const al = Motor.instanciar(c, 'x'); assert.equal(c.rep, 'no', c.id);
+    assert.equal(Motor.corregir(al, perfecta(al)).nota, 100); assert.equal(Motor.corregir(al, { ...perfecta(al), rep: 'organismo' }).nota, 95, c.id);
+  }
 });
 test('ningún veredicto domina y las tres acciones están presentes', () => {
   const n = (k, v) => CASOS.filter((c) => c[k] === v).length;

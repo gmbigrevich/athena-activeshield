@@ -6,7 +6,7 @@ const VER = { vp: 'Verdadero positivo', fp: 'Falso positivo', benigno: 'Benigno'
 const ACC = { cerrar: 'Cerrar', escalar: 'Escalar a N2', contener: 'Contener' };
 // Todos los organismos le reportan. Es una propuesta de Grupo Athena: hoy no existe.
 const AGENCIA = 'Agencia de Tecnologías de la Información (ATI)';
-const REP = { no: 'Sin incidente: va al registro mensual', organismo: 'Un organismo: se reporta a la ATI', provincia: 'Varios organismos: se reporta a la ATI' };
+const REP = { no: 'Sin efecto: va al registro mensual', organismo: 'Un organismo: se reporta a la ATI', provincia: 'Varios organismos: se reporta a la ATI' };
 const SEV = { critica: 'Crítica', alta: 'Alta', media: 'Media', baja: 'Baja' };
 const RIT = { tranquilo: 'Tranquilo', normal: 'Normal', exigente: 'Exigente' };
 const CRIT = { veredicto: 'Veredicto', accion: 'Acción', datos: 'Datos clave y técnica', evidencia: 'Evidencia marcada', marco: 'Datos personales y reporte', parte: 'Parte del incidente' };
@@ -316,11 +316,13 @@ function vManual() {
   <section><h2>¿Qué es?</h2><ul><li><strong>Verdadero positivo:</strong> hubo actividad maliciosa, no autorizada o una exposición real, aunque haya sido bloqueada o por error.</li><li><strong>Falso positivo:</strong> la regla se equivocó; lo que dice que pasó no pasó.</li><li><strong>Benigno:</strong> pasó de verdad, pero estaba autorizado y la autorización cubre a la persona, el equipo y el horario.</li></ul></section>
   <section><h2>¿Qué hacés?</h2><ul><li><strong>Cerrar:</strong> falso positivo, benigno, o ataque bloqueado sin efecto.</li><li><strong>Contener:</strong> compromiso activo en una cuenta o un equipo que el nivel 1 puede aislar.</li><li><strong>Escalar:</strong> cuando puede haber una persona del organismo involucrada; hay equipos clínicos, industriales o cuentas críticas; hay dinero por salir; o la medida depende de otra área.</li></ul></section>
   <section id="reporte"><h2>¿Qué alcance tiene y cómo se reporta?</h2>
-  <p>En este modelo, todos los organismos responden a la ${AGENCIA}, un ente autárquico provincial propuesto por Grupo Athena. <strong>Hoy no existe.</strong> Todo incidente se le reporta. El alcance indica cuánto escaló y dónde hay que contenerlo.</p>
-  <ul><li><strong>Efecto en un solo organismo:</strong> se contiene en ese organismo y se reporta a la ATI.</li>
-  <li><strong>Efecto dominó o escalado a varios organismos:</strong> se intenta contener en cada organismo y se reporta a la ATI. También cuenta si toca un sistema que comparten.</li>
-  <li><strong>Falso positivo o actividad autorizada:</strong> no se reporta como incidente. Se guarda en la documentación que cada organismo presenta a la ATI todos los meses.</li></ul>
-  <p>Que el incidente escale a otros organismos no es lo mismo que «Escalar a N2». Lo segundo es pasar el caso a un analista con más permisos: si el nivel 1 no puede contener, escala a N2 y el incidente se reporta igual. Un ataque bloqueado sin efecto va al registro mensual en esta propuesta, pero ese punto no suma ni resta.</p>
+  <p>En este modelo, todos los organismos responden a la ${AGENCIA}, un ente autárquico provincial propuesto por Grupo Athena. <strong>Hoy no existe.</strong> Todo incidente con efecto se le reporta. El alcance indica cuánto escaló y dónde hay que contenerlo.</p>
+  <ul><li><strong>Efecto en un solo organismo:</strong> se contiene en ese organismo y se reporta a la ATI dentro de las 24 horas.</li>
+  <li><strong>Efecto dominó o escalado a varios organismos:</strong> se intenta contener en cada organismo y se reporta a la ATI dentro de las 24 horas. También cuenta si toca un sistema que comparten.</li>
+  <li><strong>Falso positivo, actividad autorizada o ataque bloqueado sin efecto:</strong> no requiere el aviso de 24 horas. Se guarda en la documentación que cada organismo presenta a la ATI todos los meses.</li></ul>
+  <p>Que el incidente escale a otros organismos no es lo mismo que «Escalar a N2». Lo segundo es pasar el caso a un analista con más permisos: si el nivel 1 no puede contener, escala a N2 y el incidente se reporta igual.</p>
+  <p><strong>Plazo del primer aviso:</strong> dentro de las 24 horas desde que el organismo toma conocimiento del incidente. No hace falta tener todo resuelto: alcanza con qué pasó, a quién afecta y qué se hizo hasta el momento.</p>
+  <p><strong>Por qué se registra un ataque bloqueado:</strong> no causó daño, pero varios intentos parecidos en distintos organismos pueden mostrar una campaña. Si aparece algún efecto, deja de ser un ataque bloqueado y corre el plazo de 24 horas.</p>
   <h3>Con qué parámetros se definiría el alcance</h3><p>Los fijaría el Poder Ejecutivo provincial, a partir de estándares reconocidos. Estos son los que más se repiten:</p>
   <ul><li><strong>Extensión:</strong> cuántos organismos, sistemas y personas alcanza.</li><li><strong>Servicio:</strong> qué se interrumpe, por cuánto tiempo y si es esencial.</li><li><strong>Información:</strong> si se expusieron o alteraron datos personales, sensibles o confidenciales.</li><li><strong>Recuperación:</strong> cuánto tiempo y qué recursos hacen falta para volver a operar.</li></ul>
   <h3>Qué hacen en América y Europa</h3><ul>
@@ -330,7 +332,7 @@ function vManual() {
   <li><strong>Estados Unidos:</strong> la <a href="https://www.cisa.gov/incident-notification-guidelines" rel="noopener noreferrer">guía de CISA</a> pide a las agencias civiles federales reportar en una hora desde que su equipo de seguridad identifica el incidente. Mide el impacto en el servicio, en la información y en la recuperación. <a href="https://csrc.nist.gov/pubs/sp/800/61/r3/final" rel="noopener noreferrer">NIST SP 800-61, revisión 3</a> orienta la respuesta.</li>
   <li><strong>Chile:</strong> <a href="https://www.bcn.cl/leychile/navegar?idNorma=1202434" rel="noopener noreferrer">Ley 21.663</a>. Alerta en 3 horas, actualización en 72 horas e informe final en 15 días, con plazos más cortos en algunos casos.</li>
   <li><strong>Argentina:</strong> la Administración Nacional reporta a CERT.ar en 48 horas (<a href="https://www.argentina.gob.ar/normativa/nacional/norma-353181/texto" rel="noopener noreferrer">Disposición 7/2021</a>). No alcanza a la Provincia.</li></ul>
-  <p>Esas normas obligan solo a quienes alcanza cada una. Acá sirven como referencia: los plazos para reportar a la ATI quedarían por definir.</p>
+  <p>Esas normas obligan solo a quienes alcanza cada una. El primer aviso de 24 horas de este modelo coincide con el de la Directiva NIS2.</p>
   <p><strong>Es una propuesta didáctica, no un procedimiento oficial.</strong> No encontramos una norma provincial pública que fije destinatarios o plazos para avisar incidentes; si trabajás en un organismo, seguí su procedimiento interno.</p></section>
   <section id="equipo-oficial"><h2>¿Y si no hay un equipo oficial de respuesta?</h2>
   <p>Un equipo oficial de respuesta a incidentes tiene un mandato formal, autonomía para actuar y un registro único de lo que ocurre. Esta sección compara trabajar con y sin él. Describe un escenario general: no evalúa a ningún gobierno, organismo, empresa ni persona.</p>

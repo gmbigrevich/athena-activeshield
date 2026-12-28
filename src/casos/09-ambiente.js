@@ -11,10 +11,10 @@ CASOS.push(
       ['07:55:00', 'proxy', 'visitas a {DOM}=0', 1],
       ['07:56:00', 'correo', '{DOM} e {ATQ} agregados a la lista de bloqueo']
     ],
-    veredicto: 'vp', accion: 'cerrar', dp: false, rep: null, mitre: ['T1566.002'],
+    veredicto: 'vp', accion: 'cerrar', dp: false, rep: 'no', mitre: ['T1566.002'],
     campos: [{ id: 'dominio', label: 'Dominio de la campaña', ok: ['{DOM}'] }, { id: 'ip', label: 'IP que la envió', ok: ['{ATQ}'] }],
     pistas: ['¿Cuántos correos llegaron a una bandeja?', 'Comprobá si alguien visitó el enlace.'],
-    explica: 'El intento fue real, pero el filtro retuvo los doce correos y nadie visitó {DOM}. Verdadero positivo sin efecto: se documenta y se cierra. Si uno solo se hubiera entregado, había que seguir investigando.'
+    explica: 'El intento fue real, pero el filtro retuvo los doce correos y nadie visitó {DOM}. Verdadero positivo sin efecto: se cierra y se documenta en el registro mensual. Si uno solo se hubiera entregado, había que seguir investigando.'
   },
   {
     id: 'AMB-2', ambito: 'ambiente', nivel: 2, dep: 'Sistema de información ambiental', sev: 'media', fuente: 'Auditoría',

@@ -2,6 +2,11 @@
 
 Resumen por versión. Las fechas corresponden a la hora de Argentina.
 
+## 0.12.1 (sin publicar)
+
+- Primer aviso a la ATI: dentro de las 24 horas desde que se toma conocimiento del incidente.
+- Ataques bloqueados sin efecto (cinco casos): van al registro mensual. El punto de alcance y reporte, que antes no se evaluaba, ahora resta 5 puntos si la respuesta es otra.
+
 ## 0.12.0 (sin publicar)
 
 - Reporte de incidentes: todos los organismos responden a la Agencia de Tecnologías de la Información (ATI), que es una propuesta. El alcance indica si el incidente se contiene en un organismo o en varios. Los falsos positivos y la actividad autorizada van a un registro mensual.

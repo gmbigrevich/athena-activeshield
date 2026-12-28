@@ -11,10 +11,10 @@ CASOS.push(
       ['23:21:00', 'identidad', 'las {N} cuentas tienen segundo factor activo', 1],
       ['23:22:00', 'firewall', '{ATQ} bloqueada automáticamente; sin nuevos intentos', 1]
     ],
-    veredicto: 'vp', accion: 'cerrar', dp: false, rep: null, mitre: ['T1110.003'],
+    veredicto: 'vp', accion: 'cerrar', dp: false, rep: 'no', mitre: ['T1110.003'],
     campos: [{ id: 'ip', label: 'IP de origen', ok: ['{ATQ}'] }, { id: 'cuentas', label: 'Cuentas probadas', ok: ['{N}'] }],
     pistas: ['¿Alguna cuenta cedió?', 'Pocos intentos por cuenta buscan no activar el bloqueo.'],
-    explica: 'Es un rociado de contraseñas: una clave común contra muchas cuentas. No entró en ninguna, todas tienen segundo factor y {ATQ} quedó bloqueada. Se documenta y se cierra.'
+    explica: 'Es un rociado de contraseñas: una clave común contra muchas cuentas. No entró en ninguna, todas tienen segundo factor y {ATQ} quedó bloqueada. Se cierra y se documenta en el registro mensual.'
   },
   {
     id: 'ENR-2', ambito: 'ente-regulador', nivel: 2, dep: 'Audiencias públicas', sev: 'alta', fuente: 'Red',

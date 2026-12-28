@@ -11,13 +11,13 @@ CASOS.push(
       ['04:15:00', 'firewall', '{ATQ} agregado a lista de bloqueo automática por 24 h', 1],
       ['04:20:00', 'ids', 'sin actividad posterior de {ATQ}']
     ],
-    veredicto: 'vp', accion: 'cerrar', dp: false, rep: null, mitre: ['T1595.001', 'T1595'],
+    veredicto: 'vp', accion: 'cerrar', dp: false, rep: 'no', mitre: ['T1595.001', 'T1595'],
     campos: [
       { id: 'ip', label: 'IP que hace el barrido', ok: ['{ATQ}'] },
       { id: 'cant', label: 'Conexiones bloqueadas', ok: ['{N}'] }
     ],
     pistas: ['Compará conexiones permitidas y bloqueadas.', 'Un ataque real que no logró nada sigue siendo real, pero no siempre se escala.'],
-    explica: 'Es reconocimiento hostil real, así que el veredicto es verdadero positivo. Como el firewall bloqueó todo y no hubo actividad posterior, se documenta y se cierra: escalar cada barrido de Internet satura al nivel 2.'
+    explica: 'Es reconocimiento hostil real, así que el veredicto es verdadero positivo. Como el firewall bloqueó todo y no hubo actividad posterior, se cierra y se documenta en el registro mensual: escalar cada barrido de Internet satura al nivel 2.'
   },
   {
     id: 'GOB-2', ambito: 'gobierno', nivel: 2, dep: 'Registro Civil', sev: 'alta', fuente: 'EDR',

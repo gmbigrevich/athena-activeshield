@@ -11,10 +11,10 @@ CASOS.push(
       ['05:32:00', 'inventario', 'portal de permisos no usa Java ni Log4j', 1],
       ['05:33:00', 'firewall', 'servidor del portal sin conexiones salientes nuevas', 1]
     ],
-    veredicto: 'vp', accion: 'cerrar', dp: false, rep: null, mitre: ['T1190'],
+    veredicto: 'vp', accion: 'cerrar', dp: false, rep: 'no', mitre: ['T1190'],
     campos: [{ id: 'ip', label: 'IP de origen', ok: ['{ATQ}'] }, { id: 'cant', label: 'Peticiones bloqueadas', ok: ['{N}'] }],
     pistas: ['¿Alguna petición recibió una respuesta 200?', '¿El portal usa el producto que atacan?'],
-    explica: 'Es un ataque real y automático, bloqueado por completo y contra un producto que el portal no usa. Verdadero positivo sin efecto: se documenta y se cierra. No es falso positivo, porque la regla detectó bien.'
+    explica: 'Es un ataque real y automático, bloqueado por completo y contra un producto que el portal no usa. Verdadero positivo sin efecto: se cierra y se documenta en el registro mensual. No es falso positivo, porque la regla detectó bien.'
   },
   {
     id: 'PES-2', ambito: 'pesca', nivel: 2, dep: 'Permisos de pesca', sev: 'alta', fuente: 'DLP',

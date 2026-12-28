@@ -11,10 +11,10 @@ CASOS.push(
       ['21:05:00', 'monitoreo', 'sitio disponible, respuesta normal, errores=0', 1],
       ['21:30:00', 'proveedor', 'fin del ataque; sin otros eventos asociados a {RED}', 1]
     ],
-    veredicto: 'vp', accion: 'cerrar', dp: false, rep: null, mitre: ['T1498'],
+    veredicto: 'vp', accion: 'cerrar', dp: false, rep: 'no', mitre: ['T1498'],
     campos: [{ id: 'red', label: 'Red atacante', ok: ['{RED}'] }, { id: 'trafico', label: 'Millones de pedidos por minuto', ok: ['{N}'] }],
     pistas: ['¿Son personas o programas?', '¿El servicio llegó a caerse?'],
-    explica: 'Fue un ataque de denegación de servicio real, y la mitigación lo absorbió sin afectar el sitio. Verdadero positivo sin efecto: se documenta y se cierra. La diferencia con un pico de público es que aquí no hay navegadores ni recorrido por páginas.'
+    explica: 'Fue un ataque de denegación de servicio real, y la mitigación lo absorbió sin afectar el sitio. Verdadero positivo sin efecto: se cierra y se documenta en el registro mensual. La diferencia con un pico de público es que aquí no hay navegadores ni recorrido por páginas.'
   },
   {
     id: 'IAS-2', ambito: 'asistencia-social', nivel: 2, dep: 'Red de agencias', sev: 'media', fuente: 'Portal',

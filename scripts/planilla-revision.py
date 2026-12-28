@@ -13,7 +13,7 @@ assert len(datos) == 96
 
 VER = {'vp': 'Verdadero positivo', 'fp': 'Falso positivo', 'benigno': 'Benigno'}
 ACC = {'cerrar': 'Cerrar', 'escalar': 'Escalar a N2', 'contener': 'Contener'}
-REP = {'no': 'Sin incidente: registro mensual', 'organismo': 'Un organismo: se reporta a la ATI', 'provincia': 'Varios organismos: se reporta a la ATI', None: 'Opinable, no puntúa'}
+REP = {'no': 'Sin efecto: registro mensual', 'organismo': 'Un organismo: se reporta a la ATI', 'provincia': 'Varios organismos: se reporta a la ATI', None: 'Opinable, no puntúa'}
 DP = {True: 'Sí', False: 'No', None: 'Opinable, no puntúa'}
 SEV = {'critica': 'Crítica', 'alta': 'Alta', 'media': 'Media', 'baja': 'Baja'}
 # Decisiones de criterio que un revisor con experiencia podría resolver de otra manera.
