@@ -6,7 +6,7 @@
 
 Está dirigido a analistas SOC de nivel 1, técnicos orientados a la ciberseguridad defensiva, estudiantes y personas interesadas en la temática. Se hizo para practicar en un entorno seguro, sin comprometer personas ni datos reales.
 
-Sirve para practicar como analista SOC de nivel 1 en la administración pública argentina. Son 96 casos en 32 organismos del Poder Ejecutivo y los entes de la Provincia del Chubut. Funciona en un solo archivo HTML, sin servidor ni conexión.
+Sirve para practicar como analista SOC de nivel 1 en la administración pública de la provincia del Chubut, Argentina. Son 96 casos en 32 organismos del Poder Ejecutivo y los entes de la Provincia del Chubut, de lo cual queda excluido el Poder Judicial y el Poder Legislativo. Funciona en un solo archivo HTML, sin servidor ni conexión.
 
 ## Modos
 
@@ -23,7 +23,7 @@ Ministerios de Desarrollo Humano, Economía, Educación, Gobierno, Hidrocarburos
 
 Los ministerios y secretarías siguen https://chubut.gob.ar/institucional (diciembre de 2026); el resto lo definió Grupo Athena. **No es un proyecto oficial del Gobierno del Chubut.** Los nombres de los organismos son reales; los incidentes, personas, sistemas y números son inventados. Los nombres de área de algunos casos son descriptivos y no siempre coinciden con una dependencia formal.
 
-En cada ticket se define el alcance y cómo se reporta. Todo incidente con efecto se reporta a la Agencia de Tecnologías de la Información (ATI): si afecta a un organismo, se contiene ahí; si escala a varios, en cada uno. El primer aviso es dentro de las 24 horas. Los falsos positivos, la actividad autorizada y los ataques bloqueados sin efecto van a un registro mensual. La ATI es un ente autárquico propuesto por Grupo Athena que hoy no existe. Es un criterio didáctico, no un procedimiento oficial.
+En cada ticket se define el alcance y cómo se reporta. Todo incidente con efecto se reporta a la Agencia de Tecnologías de la Información (ATI por sus siglas, una agencia ficticia que funciona como coordinador de politicas públicas, innovación, estrategias y mejora de procesos en torno a la Tecnología): si afecta a un organismo, se contiene ahí; si escala a varios, en cada uno. El primer aviso es dentro de las 24 horas. Los falsos positivos, la actividad autorizada y los ataques bloqueados sin efecto van a un registro semanal. La ATI es un ente autárquico propuesto por Grupo Athena que hoy no existe. Es un criterio didáctico, no un procedimiento oficial.
 
 ## Avance
 
