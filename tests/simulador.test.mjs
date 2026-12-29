@@ -9,11 +9,19 @@ const perfecta = (al) => ({ veredicto: al.veredicto, accion: al.accion, dp: al.d
   campos: Object.fromEntries(al.campos.map((c) => [c.id, c.ok[0]])), ev: al.registros.filter((l) => l.clave).map((l) => l.n),
   parte: `Se investigó la alerta y se confirmó con los registros. Dato principal: ${al.campos[0].ok[0]}.` });
 
-test('hay un caso por organismo y nivel, con identificadores únicos', () => {
+test('cada organismo tiene 3 casos de nivel 1, 4 de nivel 2 y 5 de nivel 3, sin identificadores ni títulos repetidos', () => {
   assert.equal(AMBITOS.length, 32);
-  assert.equal(CASOS.length, 96);
-  assert.equal(new Set(CASOS.map((c) => c.id)).size, 96);
-  for (const a of AMBITOS) assert.deepEqual(CASOS.filter((c) => c.ambito === a.id).map((c) => c.nivel), [1, 2, 3], a.id);
+  assert.equal(CASOS.length, 384);
+  for (const k of ['id', 'titulo', 'explica']) assert.equal(new Set(CASOS.map((c) => c[k])).size, 384, k);
+  for (const a of AMBITOS) assert.deepEqual(Motor.recorrido(a.id).map((c) => c.nivel), [1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 3], a.id);
+});
+test('la cantidad de registros de cada caso está dentro de lo previsto', () => {
+  const media = (l) => l.reduce((s, n) => s + n, 0) / l.length;
+  for (const a of AMBITOS) {
+    const largo = Motor.recorrido(a.id).map((c) => Motor.instanciar(c, 'x').registros.filter((l) => !l.clave).length), datos = [1, 2, 3].map((n) => media(CASOS.filter((c) => c.ambito === a.id && c.nivel === n).map((c) => c.logs.length)));
+    assert.ok(datos[0] < datos[1] && datos[1] < datos[2], a.id);
+    for (const [i, j] of [[0, 3], [3, 7], [0, 2], [3, 6], [7, 11]]) assert.ok(largo[i] < largo[j], `${a.id} ${i} ${j}`);
+  }
 });
 test('los casos usan valores permitidos', () => {
   for (const c of CASOS) {
@@ -32,8 +40,8 @@ test('reporte a la ATI: todo incidente tiene alcance, y el de varios organismos 
   assert.ok(CASOS.every((c) => c.dep));
   assert.doesNotMatch(JSON.stringify(CASOS), /aviso (es )?provincial|Agencia de TI\b|avisa a su referente/, 'sin el criterio anterior');
 });
-test('un ataque bloqueado sin efecto va al registro mensual: acertar no agrega puntos y equivocarse resta 5', () => {
-  const l = CASOS.filter((c) => c.veredicto === 'vp' && c.accion === 'cerrar'); assert.equal(l.length, 5);
+test('un ataque bloqueado sin efecto va al registro semanal: acertar no agrega puntos y equivocarse resta 5', () => {
+  const l = CASOS.filter((c) => c.veredicto === 'vp' && c.accion === 'cerrar'); assert.ok(l.length >= 5);
   for (const c of l) {
     const al = Motor.instanciar(c, 'x'); assert.equal(c.rep, 'no', c.id);
     assert.equal(Motor.corregir(al, perfecta(al)).nota, 100); assert.equal(Motor.corregir(al, { ...perfecta(al), rep: 'organismo' }).nota, 95, c.id);
@@ -41,8 +49,8 @@ test('un ataque bloqueado sin efecto va al registro mensual: acertar no agrega p
 });
 test('ningún veredicto domina y las tres acciones están presentes', () => {
   const n = (k, v) => CASOS.filter((c) => c[k] === v).length;
-  assert.ok(n('veredicto', 'vp') <= 64 && n('veredicto', 'fp') >= 14 && n('veredicto', 'benigno') >= 18);
-  assert.ok(n('accion', 'cerrar') >= 30 && n('accion', 'escalar') >= 24 && n('accion', 'contener') >= 24);
+  assert.ok(n('veredicto', 'vp') <= 270 && n('veredicto', 'fp') >= 50 && n('veredicto', 'benigno') >= 65);
+  for (const a of ['cerrar', 'escalar', 'contener']) assert.ok(n('accion', a) >= 100, a);
 });
 test('cada dato pedido está en los registros, con cualquier semilla', () => {
   for (const c of CASOS) for (const s of SEMILLAS) {
@@ -95,9 +103,10 @@ test('las pistas restan solo en el nivel 2', () => {
   const nota = (n) => { const al = Motor.instanciar(CASOS.find((c) => c.nivel === n), 'x'); return Motor.corregir(al, { ...perfecta(al), pistas: 2 }).nota; };
   assert.equal(nota(1), 100); assert.equal(nota(2), 90);
 });
-test('el nivel siguiente se abre al aprobar el anterior', () => {
-  const [a, b, c] = CASOS.filter((x) => x.ambito === 'salud');
+test('cada caso se abre al aprobar el anterior', () => {
+  const [a, b, c] = Motor.recorrido('salud');
   assert.ok(Motor.habilitado(a, {}) && !Motor.habilitado(b, {}));
+  assert.ok(Motor.habilitado(c, { [c.id]: { mejor: 40 } }), 'lo ya practicado sigue abierto');
   assert.ok(!Motor.habilitado(b, { [a.id]: { mejor: 69 } }) && Motor.habilitado(b, { [a.id]: { mejor: 70 } }) && !Motor.habilitado(c, { [a.id]: { mejor: 100 } }));
 });
 test('guardia: sin atención todo se pierde y termina sola', () => {

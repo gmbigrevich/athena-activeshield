@@ -6,7 +6,7 @@ const VER = { vp: 'Verdadero positivo', fp: 'Falso positivo', benigno: 'Benigno'
 const ACC = { cerrar: 'Cerrar', escalar: 'Escalar a N2', contener: 'Contener' };
 // Todos los organismos le reportan. Es una propuesta de Grupo Athena: hoy no existe.
 const AGENCIA = 'Agencia de Tecnologías de la Información (ATI)';
-const REP = { no: 'Sin efecto: va al registro mensual', organismo: 'Un organismo: se reporta a la ATI', provincia: 'Varios organismos: se reporta a la ATI' };
+const REP = { no: 'Sin efecto: va al registro semanal', organismo: 'Un organismo: se reporta a la ATI', provincia: 'Varios organismos: se reporta a la ATI' };
 const SEV = { critica: 'Crítica', alta: 'Alta', media: 'Media', baja: 'Baja' };
 const RIT = { tranquilo: 'Tranquilo', normal: 'Normal', exigente: 'Exigente' };
 const CRIT = { veredicto: 'Veredicto', accion: 'Acción', datos: 'Datos clave y técnica', evidencia: 'Evidencia marcada', marco: 'Datos personales y reporte', parte: 'Parte del incidente' };
@@ -46,7 +46,8 @@ function escudo() {
   const punto = (radio, grados) => { const a = (grados - 90) * Math.PI / 180; return [360 + radio * Math.cos(a), 300 + radio * Math.sin(a)].map((n) => n.toFixed(1)); };
   const aprobado = (c) => (E.prog[c.id]?.mejor ?? 0) >= Motor.APTO;
   const anillos = [1, 2, 3].map((nivel) => {
-    const casos = CASOS.filter((c) => c.nivel === nivel), listos = casos.filter(aprobado).length, abiertos = casos.filter((c) => Motor.habilitado(c, E.prog)).length;
+    const casos = CASOS.filter((c) => c.nivel === nivel), partes = (l) => (l.length ? Math.max(1, Math.floor(l.length / casos.length * total)) : 0);
+    const listos = partes(casos.filter(aprobado)), abiertos = partes(casos.filter((c) => Motor.habilitado(c, E.prog)));
     const [r0, r1] = [RADIOS[nivel - 1], RADIOS[nivel]];
     return Array.from({ length: total }, (_, i) => {
       const a = i * paso, b = a + paso;
@@ -83,7 +84,7 @@ function vInicio(foco) {
     </div></section>
     <section id="como" tabindex="-1"><h2>Así se trabaja un caso</h2><ol class="pasos">${PASOS.map(([t, d]) => `<li><h3>${t}</h3><p>${d}</p></li>`).join('')}</ol></section>
     <section><h2>Dos maneras de practicar</h2><div class="modos">
-      <div class="modo"><h3>Dificultad progresiva</h3><p>Sin reloj. Elegís un organismo y avanzás del nivel 1 al 3. Las pistas son gratis al principio, después restan puntos y en el último nivel no hay.</p><a class="boton" href="#progresivo">Elegir un organismo</a></div>
+      <div class="modo"><h3>Recorrido por organismos</h3><p>Sin reloj. Elegís un organismo y avanzás del nivel 1 al 3. Las pistas son gratis al principio, después restan puntos y en el último nivel no hay.</p><a class="boton" href="#progresivo">Elegir un organismo</a></div>
       <div class="modo"><h3>Tiempo real</h3><p>Las alertas entran solas y se acumulan, cada una con su plazo según la severidad. Vos decidís cuál atender primero. La corrección llega al terminar.</p><a class="boton" href="#guardia">Tomar una guardia</a></div>
     </div></section>
     <section><h2>${AMBITOS.length} organismos, ${CASOS.length} casos</h2><dl class="organismos">${Object.entries(GRUPOS).map(([g, nombre]) => `<div><dt>${nombre}</dt><dd>${AMBITOS.filter((a) => a.grupo === g).map((a) => a.corto).join(', ')}</dd></div>`).join('')}</dl></section>
@@ -154,15 +155,21 @@ function vPanel() {
   </div></div>`);
 }
 
-/* ---------- Progresivo ---------- */
+/* ---------- Recorrido por organismos ---------- */
 function vProgresivo(foco) {
   const NOM = { 1: 'Nivel 1, con guía', 2: 'Nivel 2, pistas con costo', 3: 'Nivel 3, sin ayuda' };
-  dibujar(main, `<div class="ancho pila"><h1>Recorrido por organismos</h1><p>Al aprobar un caso, con ${Motor.APTO} puntos o más, se abre el nivel siguiente de ese organismo. Al repetir un caso cambian las cuentas, los equipos y las direcciones.</p>
-  ${Object.entries(GRUPOS).map(([g, nombre]) => `<h2 class="grupo-titulo">${nombre}</h2><div class="ambitos">${AMBITOS.filter((a) => a.grupo === g).map((a) => `<section class="ambito" id="a-${a.id}"><div><h3>${a.organismo}</h3>${a.nota ? `<p class="suave">${a.nota}</p>` : ''}</div><div class="niveles">${CASOS.filter((c) => c.ambito === a.id).map((c) => {
-    const p = E.prog[c.id], ok = Motor.habilitado(c, E.prog);
-    const cuerpo = `<span class="suave">${NOM[c.nivel]}</span><strong>${ok ? esc(c.titulo) : 'Aprobá el nivel anterior'}</strong>${p ? `<span class="nota">Mejor nota: ${esc(p.mejor)}</span>` : ''}`;
-    return ok ? `<a class="nivel ${p?.mejor >= Motor.APTO ? 'lista' : ''}" href="#caso-${c.id}">${cuerpo}</a>` : `<div class="nivel cerrado">${cuerpo}</div>`;
-  }).join('')}</div></section>`).join('')}</div>`).join('')}</div>`);
+  const abierto = foco || casoDe(E.historial.at(-1)?.id)?.ambito || AMBITOS[0].id;
+  const tarjeta = (c) => { const p = E.prog[c.id]; return `<a class="nivel ${p?.mejor >= Motor.APTO ? 'lista' : ''}" href="#caso-${c.id}"><strong>${esc(c.titulo)}</strong>${p ? `<span class="nota">Mejor nota: ${esc(p.mejor)}</span>` : ''}</a>`; };
+  const columna = (casos, n) => {
+    const l = casos.filter((c) => c.nivel === n), abiertos = l.filter((c) => Motor.habilitado(c, E.prog)), faltan = l.length - abiertos.length;
+    return `<div class="columna"><h4>${NOM[n]}</h4>${abiertos.map(tarjeta).join('')}${faltan ? `<p class="nivel cerrado">${faltan === 1 ? 'Falta abrir 1 caso' : `Faltan abrir ${faltan} casos`}</p>` : ''}</div>`;
+  };
+  const organismo = (a) => {
+    const casos = Motor.recorrido(a.id), k = casos.filter(estaAprobado).length;
+    return `<details class="ambito" id="a-${a.id}" ${a.id === abierto ? 'open' : ''}><summary><h3>${a.organismo}</h3><span class="cuenta">${k} de ${casos.length}</span></summary><div>${a.nota ? `<p class="suave">${a.nota}</p>` : ''}<div class="niveles">${[1, 2, 3].map((n) => columna(casos, n)).join('')}</div></div></details>`;
+  };
+  dibujar(main, `<div class="ancho pila"><h1>Recorrido por organismos</h1><p>Elegí un organismo para ver sus casos. Al aprobar uno, con ${Motor.APTO} puntos o más, se abre el siguiente. Al repetir un caso cambian las cuentas, los equipos y las direcciones.</p>
+  ${Object.entries(GRUPOS).map(([g, nombre]) => `<h2 class="grupo-titulo">${nombre}</h2><div class="ambitos">${AMBITOS.filter((a) => a.grupo === g).map(organismo).join('')}</div>`).join('')}</div>`);
   if (foco) document.getElementById('a-' + foco)?.scrollIntoView({ block: 'center' });
 }
 
@@ -225,9 +232,9 @@ function cerrarProg() {
   E.prog[al.id] = { mejor: Math.max(antes?.mejor ?? 0, res.nota), intentos: (antes?.intentos ?? 0) + 1 };
   E.historial.push({ cuando: new Date().toISOString(), modo: 'progresivo', id: al.id, nota: res.nota, veredicto: r.veredicto, esperado: al.veredicto, accion: r.accion, accionEsperada: al.accion, pistas: r.pistas, plazo: '', respuesta: '' });
   delete E.borradores[al.id]; protegerDatos(); guardar(); actual = null;
-  const sig = CASOS.find((c) => c.ambito === al.ambito.id && c.nivel === al.nivel + 1);
+  const orden = Motor.recorrido(al.ambito.id), sig = orden[orden.findIndex((c) => c.id === al.id) + 1];
   dibujar(main, `<div class="ancho angosto"><div class="resultado"><div class="pila"><h1>${res.amenazaPerdida ? 'Cerraste una amenaza real' : res.apto ? 'Caso aprobado' : 'Todavía no alcanza'}</h1><p>${esc(al.titulo)}. ${esc(al.ambito.organismo)}.</p>
-    <div class="fila">${res.apto && sig ? `<a class="boton lleno" href="#caso-${sig.id}">Ir al nivel ${sig.nivel}</a>` : ''}<a class="boton ${res.apto ? '' : 'lleno'}" href="#caso-${al.id}" data-repetir>Repetir con otros datos</a><a class="boton" href="#progresivo">Ver el recorrido</a></div></div>
+    <div class="fila">${res.apto && sig ? `<a class="boton lleno" href="#caso-${sig.id}">Ir al caso siguiente</a>` : ''}<a class="boton ${res.apto ? '' : 'lleno'}" href="#caso-${al.id}" data-repetir>Repetir con otros datos</a><a class="boton" href="#ambito-${al.ambito.id}">Ver el recorrido</a></div></div>
     <div class="anillo ${res.apto ? '' : 'mal'}" data-n="${res.nota}"><b>${res.nota}</b>${res.apto ? 'Aprobado' : 'A revisar'}</div></div>${correccion(al, r, res)}</div>`);
   scrollTo(0, 0); titular(); anunciar();
 }
@@ -319,7 +326,7 @@ function vManual() {
   <p>En este modelo, todos los organismos responden a la ${AGENCIA}, un ente autárquico provincial propuesto por Grupo Athena. <strong>Hoy no existe.</strong> Todo incidente con efecto se le reporta. El alcance indica cuánto escaló y dónde hay que contenerlo.</p>
   <ul><li><strong>Efecto en un solo organismo:</strong> se contiene en ese organismo y se reporta a la ATI dentro de las 24 horas.</li>
   <li><strong>Efecto dominó o escalado a varios organismos:</strong> se intenta contener en cada organismo y se reporta a la ATI dentro de las 24 horas. También cuenta si toca un sistema que comparten.</li>
-  <li><strong>Falso positivo, actividad autorizada o ataque bloqueado sin efecto:</strong> no requiere el aviso de 24 horas. Se guarda en la documentación que cada organismo presenta a la ATI todos los meses.</li></ul>
+  <li><strong>Falso positivo, actividad autorizada o ataque bloqueado sin efecto:</strong> no requiere el aviso de 24 horas. Se guarda en la documentación que cada organismo presenta a la ATI todas las semanas.</li></ul>
   <p>Que el incidente escale a otros organismos no es lo mismo que «Escalar a N2». Lo segundo es pasar el caso a un analista con más permisos: si el nivel 1 no puede contener, escala a N2 y el incidente se reporta igual.</p>
   <p><strong>Plazo del primer aviso:</strong> dentro de las 24 horas desde que el organismo toma conocimiento del incidente. No hace falta tener todo resuelto: alcanza con qué pasó, a quién afecta y qué se hizo hasta el momento.</p>
   <p><strong>Por qué se registra un ataque bloqueado:</strong> no causó daño, pero varios intentos parecidos en distintos organismos pueden mostrar una campaña. Si aparece algún efecto, deja de ser un ataque bloqueado y corre el plazo de 24 horas.</p>
@@ -375,7 +382,7 @@ function vHistorial() {
   <div class="cifras"><div><b>${h.length}</b>tickets cerrados</div><div><b>${media(h)}</b>nota media</div><div><b>${Math.round(h.filter((x) => x.veredicto === x.esperado).length / h.length * 100)} %</b>de veredictos correctos</div><div><b>${h.filter((x) => x.accionEsperada !== 'cerrar' && x.accion === 'cerrar').length}</b>amenazas cerradas por error</div></div>
   <div class="fila"><button data-a="copiar-csv">Copiar datos en CSV</button><button data-a="borrar">Borrar mi avance</button></div>
   ${h.length > VISIBLES ? `<p class="suave">La tabla muestra los últimos ${VISIBLES} tickets de ${h.length}. El CSV los incluye a todos.</p>` : ''}
-  <div class="scroll"><table><thead><tr><th>Caso</th><th>Modo</th><th class="n">Nota</th></tr></thead><tbody>${h.slice(-VISIBLES).reverse().map((x) => `<tr><td>${esc(casoDe(x.id)?.titulo ?? x.id)}</td><td>${esc(x.modo)}</td><td class="n">${esc(x.nota)}</td></tr>`).join('')}</tbody></table></div>`}</div>`);
+  <div class="scroll"><table><thead><tr><th>Caso</th><th>Modo</th><th class="n">Nota</th></tr></thead><tbody>${h.slice(-VISIBLES).reverse().map((x) => `<tr><td>${esc(casoDe(x.id)?.titulo ?? x.id)}</td><td>${x.modo === 'progresivo' ? 'recorrido' : esc(x.modo)}</td><td class="n">${esc(x.nota)}</td></tr>`).join('')}</tbody></table></div>`}</div>`);
   pintarResguardo();
 }
 async function copiar(t) {

@@ -2,6 +2,15 @@
 
 Resumen por versión. Las fechas corresponden a la hora de Argentina.
 
+## 0.13.0 (29/12/2026)
+
+- 288 casos nuevos. Son 384 en total, 12 por organismo: 3 de nivel 1, 4 de nivel 2 y 5 de nivel 3. Los nombres de los organismos son reales; las personas y los hechos son inventados.
+- Recorrido: cada caso aprobado abre el siguiente del mismo organismo. Lo que ya se practicó o aprobó sigue abierto.
+- Recorrido: los organismos se muestran plegados, con la cuenta de casos aprobados.
+- Inicio: el modo sin reloj pasa a llamarse «Recorrido por organismos».
+- Registro de casos sin efecto, falsos positivos y actividad autorizada: pasa de mensual a semanal en toda la app, como ya indicaba este archivo.
+- Técnicas de MITRE ATT&CK: catálogo ampliado y dos códigos dados de baja reemplazados por los vigentes (T1656 por T1684.001 y T0855 por T1692.001).
+
 ## 0.12.1 (28/12/2026)
 
 - Primer aviso a la ATI: dentro de las 24 horas desde que se toma conocimiento del incidente.

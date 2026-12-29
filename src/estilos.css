@@ -96,10 +96,14 @@ textarea{min-height:104px;resize:vertical}
 
 /* Progresivo */
 .ambitos{display:grid;border-top:2px solid var(--tinta)}
-.ambito{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,3fr);gap:20px;padding:18px 0;border-bottom:1px solid var(--linea)}
+.ambito summary{padding:6px 0;flex-wrap:nowrap}.ambito summary::after{content:'';flex:none;width:9px;height:9px;margin:-4px 4px 0;border:solid var(--suave);border-width:0 2px 2px 0;transform:rotate(45deg)}.ambito[open] summary::after{margin-top:6px;transform:rotate(225deg)}.ambito summary h3{flex:1 1 0;min-width:0}
+.cuenta{color:var(--suave);font-variant-numeric:tabular-nums;white-space:nowrap}
+.ambito>div{display:grid;gap:12px}
 .niveles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .nivel{position:relative;border:1px solid var(--borde);display:grid;gap:4px;align-content:start;padding:12px 14px;border-radius:var(--radio);background:var(--campo2);color:var(--tinta);text-decoration:none}
 .nivel.cerrado{background:none;border:1px dashed var(--linea);color:var(--suave)}
+.columna{display:grid;gap:8px;align-content:start}.columna h4{margin:0;font-size:.95rem;font-weight:600;color:var(--suave)}
+p.nivel{margin:0}
 .nivel strong{line-height:1.3}
 .nivel.lista .nota{color:var(--acento);font-weight:700}
 
@@ -164,14 +168,15 @@ details>div{padding:6px 0 18px}
 
 @media(max-width:960px){.mesa{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:760px){
-  .portada>div,.modos,.ambito,footer,.organismos div{grid-template-columns:minmax(0,1fr)}
+  .portada>div,.modos,footer,.organismos div{grid-template-columns:minmax(0,1fr)}
   .pasos{grid-template-columns:1fr 1fr}.pasos li::after{display:none}
   .chequeos,.cifras{grid-template-columns:1fr 1fr}
   .reg{grid-template-columns:44px 76px minmax(0,1fr)}.reg .m{grid-column:2/-1;padding-top:0}
   .resultado{grid-template-columns:minmax(0,1fr)}
   .escudo text{font-size:36px}
 }
-@media(max-width:520px){.niveles{grid-template-columns:minmax(0,1fr)}.ticket{margin-inline:-16px;padding:20px 16px;border-radius:0}nav{gap:0 16px}
+@media(max-width:640px){.niveles{grid-template-columns:minmax(0,1fr);gap:20px}}
+@media(max-width:520px){.ticket{margin-inline:-16px;padding:20px 16px;border-radius:0}nav{gap:0 16px}
   table{font-size:.875rem}}
 .grupo{display:flex;align-items:center;gap:14px;color:var(--tinta)}.grupo img{flex:none;width:56px;height:56px;border-radius:50%}
 @media(max-width:520px){.barra nav{order:3;width:100%;justify-content:space-between;gap:0 8px;font-size:.93rem}.barra{gap:0 10px}

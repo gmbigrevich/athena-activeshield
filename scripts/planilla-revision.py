@@ -9,11 +9,11 @@ const { CASOS, AMBITOS, TECNICAS, Motor } = new Function(codigo({ app: false }) 
 const orden = CASOS.slice().sort((a, b) => AMBITOS.findIndex((x) => x.id === a.ambito) - AMBITOS.findIndex((x) => x.id === b.ambito) || a.nivel - b.nivel);
 console.log(JSON.stringify(orden.map((c) => { const al = Motor.instanciar(c, 'revision'); return { ...al, org: AMBITOS.findIndex((x) => x.id === c.ambito), tec: c.mitre.map((k) => k === 'NA' ? TECNICAS.NA : TECNICAS[k] ? k + ' ' + TECNICAS[k] : k) }; })));
 """], capture_output=True, text=True, check=True).stdout)
-assert len(datos) == 96
+ULTIMA = len(datos) + 1
 
 VER = {'vp': 'Verdadero positivo', 'fp': 'Falso positivo', 'benigno': 'Benigno'}
 ACC = {'cerrar': 'Cerrar', 'escalar': 'Escalar a N2', 'contener': 'Contener'}
-REP = {'no': 'Sin efecto: registro mensual', 'organismo': 'Un organismo: se reporta a la ATI', 'provincia': 'Varios organismos: se reporta a la ATI', None: 'Opinable, no puntúa'}
+REP = {'no': 'Sin efecto: registro semanal', 'organismo': 'Un organismo: se reporta a la ATI', 'provincia': 'Varios organismos: se reporta a la ATI', None: 'Opinable, no puntúa'}
 DP = {True: 'Sí', False: 'No', None: 'Opinable, no puntúa'}
 SEV = {'critica': 'Crítica', 'alta': 'Alta', 'media': 'Media', 'baja': 'Baja'}
 # Decisiones de criterio que un revisor con experiencia podría resolver de otra manera.
@@ -55,20 +55,20 @@ for i, c in enumerate(datos):
 for j, (_, ancho) in enumerate(COL, 1):
     w.column_dimensions[L(j)].width = ancho
     w.cell(1, j).fill = AZUL
-    for f in range(2, 98): w.cell(f, j).alignment = ajuste
+    for f in range(2, ULTIMA + 1): w.cell(f, j).alignment = ajuste
 w.freeze_panes = 'B2'
-for f in range(2, 98):
+for f in range(2, ULTIMA + 1):
     for j in (4, 5): w.cell(f, j).fill = CELESTE
 
 est = ['Pendiente', 'De acuerdo', 'Cambiar', 'Dudoso']
 r['A1'] = 'Revisión de casos de Athena ActiveShield'; r['A1'].font = Font(bold=True, size=16)
-r['A2'] = '=COUNTIFS(Casos!$D$2:$D$97,"<>Pendiente")&" de "&COUNTA(Casos!$A$2:$A$97)&" casos revisados"'; r['A2'].font = Font(size=12)
+r['A2'] = f'=COUNTIFS(Casos!$D$2:$D${ULTIMA},"<>Pendiente")&" de "&COUNTA(Casos!$A$2:$A${ULTIMA})&" casos revisados"'; r['A2'].font = Font(size=12)
 r['A4'] = 'Avance por revisor (cambiá los tres nombres acá y se actualizan en Casos)'; r['A4'].font = Font(bold=True)
 for j, t in enumerate(['Revisor', 'Asignados'] + est + ['Avance'], 1): r.cell(5, j, t).fill = AZUL
 for k in range(3):
     f = 6 + k; r.cell(f, 1, f'Socio {k + 1}').fill = CELESTE
-    r.cell(f, 2, f'=COUNTIFS(Casos!$C$2:$C$97,$A{f})')
-    for j in range(4): r.cell(f, 3 + j, f'=COUNTIFS(Casos!$C$2:$C$97,$A{f},Casos!$D$2:$D$97,{L(3 + j)}$5)')
+    r.cell(f, 2, f'=COUNTIFS(Casos!$C$2:$C${ULTIMA},$A{f})')
+    for j in range(4): r.cell(f, 3 + j, f'=COUNTIFS(Casos!$C$2:$C${ULTIMA},$A{f},Casos!$D$2:$D${ULTIMA},{L(3 + j)}$5)')
     r.cell(f, 7, f'=IF($B{f}=0,0,1-C{f}/$B{f})').number_format = '0%'
 r['A10'] = 'Cómo revisar'; r['A10'].font = Font(bold=True)
 pasos = ['1. En Casos, filtrá la columna Revisor por tu nombre.',
@@ -87,4 +87,4 @@ r.column_dimensions['A'].width = 24
 for j in range(2, 8): r.column_dimensions[L(j)].width = 13
 wb.save('revision-casos.xlsx')
 from collections import Counter
-print(Counter((c['org'] + c['nivel']) % 3 for c in datos), len(DISCUTIR), max(len(w.cell(f, 13).value) for f in range(2, 98)))
+print(Counter((c['org'] + c['nivel']) % 3 for c in datos), len(DISCUTIR), max(len(w.cell(f, 13).value) for f in range(2, ULTIMA + 1)))

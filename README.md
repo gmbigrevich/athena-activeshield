@@ -6,11 +6,11 @@
 
 Está dirigido a analistas SOC de nivel 1, técnicos orientados a la ciberseguridad defensiva, estudiantes y personas interesadas en la temática. Se hizo para practicar en un entorno seguro, sin comprometer personas ni datos reales.
 
-Sirve para practicar como analista SOC de nivel 1 en la administración pública de la provincia del Chubut, Argentina. Son 96 casos en 32 organismos del Poder Ejecutivo y los entes de la Provincia del Chubut, de lo cual queda excluido el Poder Judicial y el Poder Legislativo. Funciona en un solo archivo HTML, sin servidor ni conexión.
+Sirve para practicar como analista SOC de nivel 1 en la administración pública de la provincia del Chubut, Argentina. Son 384 casos en 32 organismos del Poder Ejecutivo y los entes de la Provincia del Chubut, de lo cual queda excluido el Poder Judicial y el Poder Legislativo. Funciona en un solo archivo HTML, sin servidor ni conexión.
 
 ## Modos
 
-- **Dificultad progresiva.** Tres niveles por organismo, sin reloj. Con 70 puntos se abre el siguiente, siempre que se haya marcado evidencia y no se haya cerrado una amenaza real. Las pistas son gratis en el nivel 1, restan 5 puntos en el 2 y no existen en el 3.
+- **Recorrido por organismos.** Doce casos por organismo en tres niveles, sin reloj. Con 70 puntos se abre el caso siguiente, siempre que se haya marcado evidencia y no se haya cerrado una amenaza real. Las pistas son gratis en el nivel 1, restan 5 puntos en el 2 y no existen en el 3.
 - **Tiempo real.** Una guardia de 4, 8 o 12 alertas que entran solas, con plazo según la severidad. Al final informa cumplimiento de plazos, MTTA, MTTR y precisión.
 
 ## Organismos
@@ -61,9 +61,9 @@ docs/            imágenes de este documento
 
 Cada caso declara variables (`vars`) que cambian en cada intento: `'usr'`, `'pc'` e `'ip'` salen de listas comunes, y una lista propia elige uno de sus valores. Se usan entre llaves en los registros y las respuestas, por ejemplo `{USR}`. Un `1` al final de un registro lo marca como evidencia clave.
 
-`dp` (datos personales) y `rep` (alcance del reporte a la ATI: `no` si no hubo efecto y va al registro mensual, `organismo` si afecta a uno, `provincia` si afecta a varios) aceptan `null` cuando la respuesta es opinable: así no suman ni restan.
+`dp` (datos personales) y `rep` (alcance del reporte a la ATI: `no` si no hubo efecto y va al registro semanal, `organismo` si afecta a uno, `provincia` si afecta a varios) aceptan `null` cuando la respuesta es opinable: así no suman ni restan.
 
-Las pruebas exigen un caso por organismo y nivel, que cada dato pedido figure en los registros y que solo se usen direcciones de documentación. Si agregás más casos por nivel, ajustá la primera prueba, y también el escudo y el desbloqueo, que esperan uno.
+Dentro de un nivel, los casos se abren en el orden en que están escritos en el archivo. Las pruebas exigen 3 casos de nivel 1, 4 de nivel 2 y 5 de nivel 3 por organismo, que cada dato pedido figure en los registros y que solo se usen direcciones de documentación. Si cambiás esas cantidades, ajustá la primera prueba.
 
 ## Límites
 

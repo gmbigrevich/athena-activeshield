@@ -42,50 +42,108 @@ const AMBITOS = [
 
 const TECNICAS = {
   'NA': 'No corresponde',
+  'T1003': 'Volcado de credenciales',
+  'T1003.001': 'Lectura de claves en la memoria',
+  'T1003.006': 'Copia del directorio de usuarios (DCSync)',
+  'T1005': 'Datos tomados de un equipo',
+  'T1020': 'Exfiltración automática',
   'T1021.002': 'Movimiento por carpetas administrativas',
+  'T1036': 'Enmascaramiento',
+  'T1040': 'Escucha de la red',
   'T1041': 'Exfiltración por el canal de control',
+  'T1046': 'Barrido de servicios internos',
   'T1048': 'Exfiltración por otro canal, como el correo',
   'T1053.005': 'Tarea programada',
   'T1056.001': 'Captura de teclado',
+  'T1059': 'Ejecución de comandos y scripts',
   'T1059.001': 'PowerShell',
   'T1071.001': 'Comunicación por protocolos web',
+  'T1072': 'Uso de herramientas de distribución de software',
+  'T1074': 'Preparación de datos para sacarlos',
   'T1078': 'Uso de cuentas válidas',
   'T1078.001': 'Uso de cuentas de fábrica',
+  'T1078.004': 'Uso de cuentas en la nube',
+  'T1080': 'Contaminación de carpetas compartidas',
+  'T1090': 'Uso de proxy o túnel para ocultar el origen',
   'T1091': 'Propagación por medios extraíbles',
+  'T1098': 'Manipulación de cuentas',
+  'T1098.005': 'Registro de un dispositivo ajeno',
   'T1110.001': 'Adivinación de contraseñas',
   'T1110.003': 'Rociado de contraseñas',
   'T1110.004': 'Relleno de credenciales',
+  'T1111': 'Interceptación del segundo factor',
+  'T1113': 'Captura de pantalla',
   'T1114.003': 'Reglas de reenvío de correo',
+  'T1123': 'Captura de audio',
+  'T1125': 'Captura de video',
   'T1133': 'Acceso remoto externo',
+  'T1136': 'Creación de cuentas',
+  'T1136.001': 'Creación de una cuenta local',
   'T1176': 'Extensiones del navegador',
   'T1189': 'Sitio web comprometido',
   'T1190': 'Explotación de un servicio público',
   'T1195.001': 'Paquete de software malicioso',
   'T1195.002': 'Cadena de suministro de software',
+  'T1199': 'Abuso de una relación de confianza',
   'T1200': 'Dispositivo conectado a la red',
   'T1204.002': 'Ejecución de archivo malicioso',
+  'T1204.004': 'Orden maliciosa copiada y pegada',
   'T1213': 'Datos de repositorios internos',
+  'T1218': 'Uso de programas del sistema para ejecutar código',
   'T1219': 'Programa de acceso remoto',
   'T1486': 'Cifrado de datos para causar impacto',
+  'T1489': 'Detención de servicios',
   'T1490': 'Borrado de copias de respaldo',
   'T1491.002': 'Alteración de un sitio público',
   'T1496': 'Uso indebido de recursos, minería',
   'T1498': 'Denegación de servicio en red',
+  'T1499': 'Denegación de servicio en un sistema',
   'T1505.003': 'Web shell',
   'T1528': 'Robo de permisos de aplicación',
+  'T1530': 'Datos en almacenamiento en la nube',
+  'T1534': 'Phishing interno',
+  'T1537': 'Transferencia a otra cuenta en la nube',
   'T1539': 'Robo de sesión',
+  'T1542': 'Alteración del arranque',
+  'T1543': 'Creación o cambio de servicios del sistema',
+  'T1547.001': 'Inicio automático',
+  'T1550.001': 'Uso de claves de aplicación robadas',
   'T1552.001': 'Credenciales en archivos',
   'T1555.003': 'Contraseñas del navegador',
+  'T1556': 'Cambio en el método de autenticación',
+  'T1557': 'Adversario en el medio',
+  'T1558.003': 'Robo de credenciales de servicio (Kerberoasting)',
+  'T1564.008': 'Reglas para ocultar correo',
   'T1565.001': 'Manipulación de datos almacenados',
   'T1565.002': 'Manipulación de datos en tránsito',
+  'T1565.003': 'Manipulación de datos al mostrarlos',
   'T1566.001': 'Phishing con adjunto',
   'T1566.002': 'Phishing con enlace',
+  'T1566.003': 'Phishing por mensajería o servicios',
+  'T1566.004': 'Phishing por teléfono',
+  'T1567': 'Exfiltración por un servicio web',
   'T1567.002': 'Exfiltración a la nube',
+  'T1572': 'Túnel de protocolo',
+  'T1583.001': 'Registro de dominios propios',
+  'T1584.001': 'Toma de dominios ajenos',
+  'T1585.001': 'Creación de perfiles falsos',
+  'T1585.002': 'Creación de casillas falsas',
   'T1595.001': 'Barrido de direcciones IP',
+  'T1595.002': 'Búsqueda de vulnerabilidades',
+  'T1598.003': 'Phishing para obtener información',
+  'T1608': 'Preparación de archivos maliciosos en línea',
   'T1621': 'Fatiga de MFA',
-  'T1656': 'Suplantación de identidad',
+  'T1649': 'Robo o falsificación de certificados',
   'T1657': 'Robo financiero',
-  'T0855': 'Orden no autorizada (ICS)'
+  'T1667': 'Bombardeo de correos',
+  'T1684.001': 'Suplantación de identidad',
+  'T1684': 'Ingeniería social',
+  'T1685': 'Desactivación de herramientas de seguridad',
+  'T0831': 'Manipulación del control (ICS)',
+  'T0836': 'Cambio de parámetros (ICS)',
+  'T0843': 'Carga de programa en un controlador (ICS)',
+  'T0859': 'Uso de cuentas válidas (ICS)',
+  'T1692.001': 'Orden no autorizada (ICS)'
 };
 
 const Motor = (() => {
@@ -94,7 +152,7 @@ const Motor = (() => {
   const APTO = 70, PARTE_MIN = 60, COSTO_PISTA = 5;
   const SLA = { critica: 240, alta: 360, media: 480, baja: 600 }; // segundos
   const RITMOS = { tranquilo: 1.5, normal: 1, exigente: 0.7 };
-  const RUIDO = { 1: 6, 2: 12, 3: 20 };
+  const RUIDO = { 1: 6, 2: 12, 3: 20 }, RUIDO_POR_CASO = 2;
 
   /** Azar repetible: xorshift de 32 bits (G. Marsaglia, «Xorshift RNGs», 2003), sembrado con el texto. */
   function azar(texto) {
@@ -104,6 +162,12 @@ const Motor = (() => {
     if (estado === 0) estado = 1; // con cero, xorshift se queda en cero
     for (let k = 0; k < 16; k++) paso(); // separa semillas parecidas
     return () => paso() / 2 ** 32;
+  }
+  /** Los casos de un organismo en el orden en que se abren: por nivel y, dentro del nivel, como están escritos. */
+  const recorridos = new Map();
+  function recorrido(ambito) {
+    if (!recorridos.has(ambito)) recorridos.set(ambito, CASOS.filter((c) => c.ambito === ambito).sort((a, b) => a.nivel - b.nivel));
+    return recorridos.get(ambito);
   }
   const elegir = (r, lista) => lista.at(Math.trunc(r() * lista.length));
   const mezclar = (r, lista) => lista.map((valor) => ({ valor, orden: r() })).sort((a, b) => a.orden - b.orden).map((x) => x.valor);
@@ -139,7 +203,8 @@ const Motor = (() => {
     const senal = caso.logs.map(([, f, m, clave], n) => ({ s: base[n], f, m: poner(m), n, clave: !!clave }));
     const ini = base[0] - 240, fin = base[base.length - 1] + 180;
     const fuentes = Object.keys(FONDO);
-    const ruido = Array.from({ length: RUIDO[caso.nivel] }, (_, i) => { const f = elegir(r, fuentes); return { s: ini + Math.floor(r() * (fin - ini)), f, m: FONDO[f](r, x), n: 100 + i, clave: false }; });
+    const lugar = recorrido(caso.ambito).filter((c) => c.nivel === caso.nivel).indexOf(caso);
+    const ruido = Array.from({ length: RUIDO[caso.nivel] + lugar * RUIDO_POR_CASO }, (_, i) => { const f = elegir(r, fuentes); return { s: ini + Math.floor(r() * (fin - ini)), f, m: FONDO[f](r, x), n: 100 + i, clave: false }; });
     return {
       id: caso.id, semilla: String(semilla), ambito: AMBITOS[iA - 1], nivel: caso.nivel, sev: caso.sev, fuente: caso.fuente, dep: caso.dep,
       titulo: caso.titulo, resumen: poner(caso.resumen), pistas: caso.pistas.map(poner), explica: poner(caso.explica),
@@ -181,11 +246,10 @@ const Motor = (() => {
     return { nota, puntos, descuento, tope: nota < suma, sinEvidencia, campos, marco, evidencia: { claves: claves.length, buenas, sobran }, parte: { largo, cita }, apto: nota >= APTO, amenazaPerdida };
   }
 
-  /* ---------- Modo progresivo: cada ámbito abre su nivel siguiente al aprobar el anterior ---------- */
+  /* ---------- Modo progresivo: cada caso abre el siguiente de su organismo; lo ya practicado no se vuelve a cerrar ---------- */
   function habilitado(caso, prog) {
-    if (caso.nivel === 1) return true;
-    const previo = CASOS.find((c) => c.ambito === caso.ambito && c.nivel === caso.nivel - 1);
-    return (prog[previo.id]?.mejor ?? 0) >= APTO;
+    const orden = recorrido(caso.ambito), previo = orden[orden.indexOf(caso) - 1];
+    return !previo || Object.hasOwn(prog, caso.id) || (prog[previo.id]?.mejor ?? 0) >= APTO;
   }
 
   /* ---------- Modo tiempo real ---------- */
@@ -234,5 +298,5 @@ const Motor = (() => {
       nota: media(g.alertas.map((a) => (a.estado !== 'cerrada' ? 0 : a.nota * (a.cierre - a.llega <= a.sla ? 1 : 0.7))))
     };
   }
-  return { PESOS, APTO, PARTE_MIN, COSTO_PISTA, SLA, RITMOS, instanciar, corregir, habilitado, crearGuardia, avanzar, cerrarEnGuardia, informe };
+  return { PESOS, APTO, PARTE_MIN, COSTO_PISTA, SLA, RITMOS, recorrido, instanciar, corregir, habilitado, crearGuardia, avanzar, cerrarEnGuardia, informe };
 })();
