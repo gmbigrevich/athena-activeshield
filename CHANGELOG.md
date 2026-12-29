@@ -2,6 +2,10 @@
 
 Resumen por versión. Las fechas corresponden a la hora de Argentina.
 
+## 0.13.1 (29/12/2026)
+
+- Manual: texto nuevo en el aviso sobre la vigencia de la normativa.
+
 ## 0.13.0 (29/12/2026)
 
 - 288 casos nuevos. Son 384 en total, 12 por organismo: 3 de nivel 1, 4 de nivel 2 y 5 de nivel 3. Los nombres de los organismos son reales; las personas y los hechos son inventados.
