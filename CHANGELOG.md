@@ -5,7 +5,7 @@ Resumen por versión. Las fechas corresponden a la hora de Argentina.
 ## 0.12.1 (28/12/2026)
 
 - Primer aviso a la ATI: dentro de las 24 horas desde que se toma conocimiento del incidente.
-- Ataques bloqueados sin efecto (cinco casos): van al registro mensual. El punto de alcance y reporte, que antes no se evaluaba, ahora resta 5 puntos si la respuesta es otra.
+- Ataques bloqueados sin efecto (cinco casos): van al registro semanal. El punto de alcance y reporte, que antes no se evaluaba, ahora resta 5 puntos si la respuesta es otra.
 
 ## 0.12.0 (28/12/2026)
 
@@ -16,6 +16,8 @@ Resumen por versión. Las fechas corresponden a la hora de Argentina.
 - «Ver cómo se juega» lleva al comienzo de la sección también en el celular.
 
 La 0.11.0 se preparó y se descartó.
+
+- Incorporaba dos sitios web para la consulta del analista SOC en materia de archivo de brechas y filtraciones a nivel nacional para trazabilidad. Fue descartado.
 
 ## 0.10.0 (28/12/2026)
 
